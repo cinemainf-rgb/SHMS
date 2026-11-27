@@ -1,0 +1,2 @@
+shared_preferences: ^2.2.2
+local_auth: ^2.1.8
