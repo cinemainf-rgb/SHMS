@@ -51,7 +51,7 @@ class _LockScreenState extends State<LockScreen> {
     Navigator.pushAndRemoveUntil(
       context,
       MaterialPageRoute(builder: (_) => const DashboardScreen()),
-      (route) => false,
+      (_) => false,
     );
   }
 
