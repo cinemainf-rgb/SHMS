@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
 import '../security/lock_screen.dart';
+import '../stock/stock_screen.dart';
 
 class TempScreen extends StatelessWidget {
   final String title;
@@ -73,7 +74,7 @@ class DashboardScreen extends StatelessWidget {
                 children: [
                   _menu(context, '🏧', 'المكن', const TempScreen('المكن')),
                   _menu(context, '💳', 'المحافظ', const TempScreen('المحافظ')),
-                  _menu(context, '📦', 'المخزون', const TempScreen('المخزون')),
+                  _menu(context, '📦', 'المخزون', const StockScreen()),
                   _menu(context, '🛒', 'المبيعات', const TempScreen('المبيعات')),
                   _menu(context, '👥', 'الديون', const TempScreen('الديون'), badge: '${AppData.dueDebtsCount}'),
                   _menu(context, '💸', 'المصروفات', const TempScreen('المصروفات')),
