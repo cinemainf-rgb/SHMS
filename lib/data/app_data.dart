@@ -28,12 +28,10 @@ class DebtItem {
 }
 
 class AppData {
-  // قديم - متسبش
   static double cash = 8500;
   static bool hideBalances = false;
   static List<Operation> operations = [];
 
-  // محافظ - قديم + جديد
   static List<WalletItem> wallets = [
     WalletItem(name: 'فودافون كاش', balance: 12000),
     WalletItem(name: 'انستا باي', balance: 8000),
@@ -41,14 +39,17 @@ class AppData {
     WalletItem(name: 'اتصالات كاش', balance: 6000),
   ];
 
-  // ديون - قديم زي ما هو، مش هتتغير دلوقتي
-  static List<DebtItem> debts = [
+  // الديون - الاسم الأصلي اللي شاشة الديون بتستخدمه
+  static List<DebtItem> debtsList = [
     DebtItem(name: 'أحمد', amount: 500, date: '23/11'),
     DebtItem(name: 'محمد', amount: 400, date: '22/11'),
     DebtItem(name: 'علي', amount: 300, date: '21/11'),
   ];
 
-  // مخزون وصيانة - قيم قديمة للحفاظ على البادجات
+  // اسم تاني لنفس القايمة، عشان أي كود قديم يستخدم debts يفضل شغال
+  static List<DebtItem> get debts => debtsList;
+  static set debts(List<DebtItem> v) => debtsList = v;
+
   static int lowStockCount = 2;
   static int maintenanceCount = 1;
 
@@ -59,13 +60,12 @@ class AppData {
   }
 
   static double get totalAssets => cash + walletsBalance + 11300;
-  static int get dueDebtsCount => debts.length;
+  static int get dueDebtsCount => debtsList.length;
 
   static Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     cash = p.getDouble('cash') ?? 8500;
     hideBalances = p.getBool('hide') ?? false;
-
     final w = p.getString('wallets');
     if (w != null) {
       try {
@@ -73,15 +73,13 @@ class AppData {
         wallets = list.map((e) => WalletItem.fromJson(e)).toList();
       } catch (_) {}
     }
-
     final d = p.getString('debts');
     if (d != null) {
       try {
         final list = jsonDecode(d) as List;
-        debts = list.map((e) => DebtItem.fromJson(e)).toList();
+        debtsList = list.map((e) => DebtItem.fromJson(e)).toList();
       } catch (_) {}
     }
-
     final o = p.getString('operations');
     if (o != null) {
       try {
@@ -96,11 +94,10 @@ class AppData {
     await p.setDouble('cash', cash);
     await p.setBool('hide', hideBalances);
     await p.setString('wallets', jsonEncode(wallets.map((e) => e.toJson()).toList()));
-    await p.setString('debts', jsonEncode(debts.map((e) => e.toJson()).toList()));
+    await p.setString('debts', jsonEncode(debtsList.map((e) => e.toJson()).toList()));
     await p.setString('operations', jsonEncode(operations.map((e) => e.toJson()).toList()));
   }
 
-  // محافظ بس - الجديد
   static Future<void> addWallet(String name, double balance) async {
     wallets.add(WalletItem(name: name, balance: balance));
     await save();
