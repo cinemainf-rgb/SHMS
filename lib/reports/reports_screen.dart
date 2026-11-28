@@ -1,59 +1,13 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
-
-class ReportsScreen extends StatelessWidget {
-  const ReportsScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE8F5F2),
-      appBar: AppBar(
-        title: const Text('التقارير'),
-        backgroundColor: const Color(0xFF0F3D3A),
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xFF0F3D3A), borderRadius: BorderRadius.circular(16)),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                const Text('تقرير اليوم 23/11', style: TextStyle(color: Colors.white70)),
-                const SizedBox(height: 8),
-                Text('إجمالي الأصول: ${AppData.totalAssets} ج', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 6),
-                Text('النقدية: ${AppData.cash} ج', style: const TextStyle(color: Colors.white)),
-                const SizedBox(height: 6),
-                Text('المحافظ: ${AppData.walletsBalance} ج', style: const TextStyle(color: Colors.white)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _item('🛒', 'المبيعات', '${AppData.operations.length} عملية'),
-          _item('👥', 'الديون', '${AppData.dueDebtsCount} ديون مستحقة'),
-          _item('📦', 'المخزون', '${AppData.lowStockCount} منتجات ناقصة'),
-          _item('🔧', 'الصيانة', '${AppData.maintenanceCount} طلب صيانة'),
-        ],
-      ),
-    );
+class ReportsScreen extends StatefulWidget { const ReportsScreen({super.key}); @override State<ReportsScreen> createState() => _ReportsScreenState(); }
+class _ReportsScreenState extends State<ReportsScreen> {
+  @override Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text('التقارير'), backgroundColor: const Color(0xFF0F3D3A), foregroundColor: Colors.white), backgroundColor: const Color(0xFFE8F5F2), body: ListView(padding: const EdgeInsets.all(12), children: [
+      _card('إجمالي الأصول', '${AppData.totalAssets.toInt()} ج'), _card('الكاش', '${AppData.cash.toInt()} ج'), _card('المحافظ', '${AppData.walletsBalance.toInt()} ج'), _card('المخزون', '${AppData.stockValue.toInt()} ج'), _card('مبيعات اليوم', '${AppData.todaySales.toInt()} ج'), _card('مصروف اليوم', '${AppData.todayExpenses.toInt()} ج'), _card('الديون المتبقية', '${AppData.totalDebts.toInt()} ج'), _card('إجمالي الأرباح (مبيعات + عمولات)', '${AppData.totalProfit.toInt()} ج'),
+      const SizedBox(height: 12), const Text('المحافظ بالتفصيل', style: TextStyle(fontWeight: FontWeight.bold)),
+      ...AppData.wallets.map((w) => _card('${w.type} ${w.phone}', 'رصيد ${w.balance.toInt()} - ${w.hasLimit ? "متبقي ليمت ${w.remaining.toInt()}" : "بدون ليمت"}')),
+    ]));
   }
-
-  Widget _item(String emoji, String title, String value) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
-          const SizedBox(width: 12),
-          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-          Text(value, style: const TextStyle(color: Colors.grey)),
-        ],
-      ),
-    );
-  }
+  Widget _card(String t, String v) => Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Row(children: [Expanded(child: Text(t, style: const TextStyle(fontWeight: FontWeight.bold))), Text(v, style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F3D3A)))]));
 }
