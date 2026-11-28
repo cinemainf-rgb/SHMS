@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../data/app_data.dart';
 import '../stock/stock_screen.dart';
 import '../sales/sales_screen.dart';
+import '../debts/debts_screen.dart';
 
 class TempScreen extends StatelessWidget {
   final String title;
@@ -192,7 +193,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _menu(context, '📦', 'المخزون', StockScreen(),
                       badge: '${AppData.lowStockCount}'),
                   _menu(context, '🛒', 'المبيعات', SalesScreen()),
-                  _menu(context, '👥', 'الديون', TempScreen('الديون'),
+                  _menu(context, '👥', 'الديون', DebtsScreen(),
                       badge: '${AppData.dueDebtsCount}'),
                   _menu(context, '💸', 'المصروفات', TempScreen('المصروفات')),
                   _menu(context, '🔧', 'الصيانة', TempScreen('الصيانة'),
