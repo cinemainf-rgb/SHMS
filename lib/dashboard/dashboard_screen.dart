@@ -8,18 +8,7 @@ import '../wallets/wallets_screen.dart';
 import '../machines/machines_screen.dart';
 import '../expenses/expenses_screen.dart';
 import '../maintenance/maintenance_screen.dart';
-
-class TempScreen extends StatelessWidget {
-  final String title;
-  const TempScreen(this.title, {super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(title)),
-    );
-  }
-}
+import '../reports/reports_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -207,7 +196,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _menu(context, '💸', 'المصروفات', ExpensesScreen()),
                   _menu(context, '🔧', 'الصيانة', MaintenanceScreen(),
                       badge: '${AppData.maintenanceCount}'),
-                  _menu(context, '📊', 'التقارير', TempScreen('التقارير')),
+                  _menu(context, '📊', 'التقارير', ReportsScreen()),
                   _menu(context, '⋯', 'المزيد', MoreScreen()),
                 ],
               ),
