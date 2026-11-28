@@ -1,45 +1,10 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
-
-class DebtsScreen extends StatelessWidget {
-  const DebtsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE8F5F2),
-      appBar: AppBar(
-        title: const Text('الديون'),
-        backgroundColor: const Color(0xFF0F3D3A),
-        foregroundColor: Colors.white,
-      ),
-      body: AppData.debtsList.isEmpty
-          ? const Center(child: Text('مفيش ديون حاليا'))
-          : ListView.builder(
-              padding: const EdgeInsets.all(16),
-              itemCount: AppData.debtsList.length,
-              itemBuilder: (_, i) {
-                final d = AppData.debtsList[i];
-                return Container(
-                  margin: const EdgeInsets.only(bottom: 8),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: Colors.white,
-                    borderRadius: BorderRadius.circular(12),
-                  ),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: Text(d.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                      ),
-                      Text(d.date, style: const TextStyle(color: Colors.grey)),
-                      const SizedBox(width: 12),
-                      Text('${d.amount} ج', style: const TextStyle(color: Colors.orange, fontWeight: FontWeight.bold)),
-                    ],
-                  ),
-                );
-              },
-            ),
-    );
+class DebtsScreen extends StatefulWidget { const DebtsScreen({super.key}); @override State<DebtsScreen> createState() => _DebtsScreenState(); }
+class _DebtsScreenState extends State<DebtsScreen> {
+  @override Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text('الديون'), backgroundColor: const Color(0xFF0F3D3A), foregroundColor: Colors.white), backgroundColor: const Color(0xFFE8F5F2), floatingActionButton: FloatingActionButton(backgroundColor: const Color(0xFF0F3D3A), onPressed: _add, child: const Icon(Icons.add, color: Colors.white)), body: ListView(children: [Padding(padding: const EdgeInsets.all(12), child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Text('إجمالي الديون المتبقية: ${AppData.totalDebts.toInt()} ج', style: const TextStyle(fontWeight: FontWeight.bold)))), ...AppData.debts.map((d) => Container(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Expanded(child: Text(d.name, style: const TextStyle(fontWeight: FontWeight.bold))), Text(d.isPaid ? 'تم ✅' : 'متبقي ${d.remaining.toInt()} ج', style: TextStyle(color: d.isPaid ? Colors.green : Colors.red, fontWeight: FontWeight.bold))]), Text('الكلي ${d.total.toInt()} - مدفوع ${d.paid.toInt()} - ${d.note}'), const SizedBox(height: 8), if (!d.isPaid) ElevatedButton(onPressed: () => _pay(d), style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), child: const Text('سداد'))])))]));
   }
+  void _add() { final n = TextEditingController(); final t = TextEditingController(); final du = TextEditingController(); final no = TextEditingController(); showDialog(context: context, builder: (_) => AlertDialog(title: const Text('دين جديد'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: n, decoration: const InputDecoration(labelText: 'الاسم')), TextField(controller: t, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), TextField(controller: du, decoration: const InputDecoration(labelText: 'تاريخ الاستحقاق')), TextField(controller: no, decoration: const InputDecoration(labelText: 'ملحوظة'))]), actions: [ElevatedButton(onPressed: () async { await AppData.addDebt(n.text, double.tryParse(t.text) ?? 0, du.text, no.text); Navigator.pop(context); setState((){}); }, child: const Text('حفظ'))])); }
+  void _pay(Debt d) { final a = TextEditingController(); String payTo = 'CASH'; showDialog(context: context, builder: (_) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(title: Text('سداد - ${d.name}'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: a, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), DropdownButton<String>(value: payTo, isExpanded: true, items: [const DropdownMenuItem(value: 'CASH', child: Text('الكاش')), ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text('${w.type} ${w.phone}')))], onChanged: (v)=>setD(()=>payTo=v!))]), actions: [ElevatedButton(onPressed: () { final err = AppData.payDebt(d.id, double.tryParse(a.text) ?? 0, payTo); if (err != null) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err))); return; } Navigator.pop(context); setState((){}); }, child: const Text('سداد'))]))); }
 }
