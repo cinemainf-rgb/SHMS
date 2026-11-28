@@ -38,16 +38,6 @@ class _LockScreenState extends State<LockScreen> {
   Future<void> _tryFingerprint() async {
     try {
       final auth = LocalAuthentication();
-      final available = await auth.getAvailableBiometrics();
-      if (available.isEmpty) {
-        if (!mounted) return;
-        ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-              content: Text(
-                  'مفيش بصمة متسجلة - سجل بصمة في إعدادات الموبايل الأول')),
-        );
-        return;
-      }
       final ok = await auth.authenticate(
         localizedReason: 'افتح FAZLAKA PAY',
         options: const AuthenticationOptions(
@@ -57,11 +47,10 @@ class _LockScreenState extends State<LockScreen> {
         ),
       );
       if (ok && mounted) _goHome();
-    } catch (_) {
+    } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-            content: Text('البصمة مش متاحة - استخدم الرقم السري')),
+        SnackBar(content: Text('مشكلة في البصمة: $e - استخدم الرقم السري')),
       );
     }
   }
