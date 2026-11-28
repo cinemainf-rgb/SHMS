@@ -1,104 +1,12 @@
 import 'package:flutter/material.dart';
 import '../data/app_data.dart';
-
-class WalletsScreen extends StatefulWidget {
-  const WalletsScreen({super.key});
-  @override
-  State<WalletsScreen> createState() => _WalletsScreenState();
-}
-
+class WalletsScreen extends StatefulWidget { const WalletsScreen({super.key}); @override State<WalletsScreen> createState() => _WalletsScreenState(); }
 class _WalletsScreenState extends State<WalletsScreen> {
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE8F5F2),
-      appBar: AppBar(
-        title: const Text('المحافظ'),
-        backgroundColor: const Color(0xFF0F3D3A),
-        foregroundColor: Colors.white,
-      ),
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: const Color(0xFF0F3D3A),
-        child: const Icon(Icons.add, color: Colors.white),
-        onPressed: () => _addDialog(),
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xFF0F3D3A), borderRadius: BorderRadius.circular(16)),
-            child: Row(
-              children: [
-                const Text('إجمالي المحافظ', style: TextStyle(color: Colors.white70)),
-                const Spacer(),
-                Text('${AppData.walletsBalance.toInt()} ج', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          if (AppData.wallets.isEmpty)
-            const Center(child: Padding(padding: EdgeInsets.all(20), child: Text('مفيش محافظ، دوس + وضيف أول محفظة'))),
-          ...AppData.wallets.asMap().entries.map((e) {
-            final i = e.key;
-            final w = e.value;
-            return Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-              child: Row(
-                children: [
-                  const Text('💳', style: TextStyle(fontSize: 24)),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(w.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-                  Text('${w.balance.toInt()} ج', style: const TextStyle(fontWeight: FontWeight.bold)),
-                  IconButton(
-                    icon: const Icon(Icons.delete, color: Colors.red, size: 20),
-                    onPressed: () async {
-                      await AppData.deleteWallet(i);
-                      setState(() {});
-                    },
-                  ),
-                ],
-              ),
-            );
-          }),
-        ],
-      ),
-    );
+  String search = "";
+  @override Widget build(BuildContext context) {
+    final list = AppData.wallets.where((w) => search.isEmpty || w.phone.contains(search) || w.type.contains(search)).toList();
+    return Scaffold(appBar: AppBar(title: const Text('المحافظ'), backgroundColor: const Color(0xFF0F3D3A), foregroundColor: Colors.white), backgroundColor: const Color(0xFFE8F5F2), body: Column(children: [Padding(padding: const EdgeInsets.all(12), child: TextField(onChanged: (v)=>setState(()=>search=v), decoration: InputDecoration(hintText: 'ابحث برقم المحفظة', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)))), Expanded(child: ListView.builder(itemCount: list.length, itemBuilder: (_, i) { final w = list[i]; final ops = AppData.walletOps.where((o)=>o.walletId==w.id).toList(); return Container(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(14)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Expanded(child: Text('${w.type} ${w.phone}', style: const TextStyle(fontWeight: FontWeight.bold))), Text('${w.balance.toInt()} ج', style: const TextStyle(fontWeight: FontWeight.bold, color: Color(0xFF0F3D3A)))]), const SizedBox(height: 4), Text(w.hasLimit ? 'المتبقي من الليمت: ${w.remaining.toInt()} / ${w.limit.toInt()}' : 'بدون ليمت', style: const TextStyle(color: Colors.grey, fontSize: 12)), Text('العمليات: ${ops.length}', style: const TextStyle(color: Colors.grey, fontSize: 12)), const SizedBox(height: 8), Row(children: [Expanded(child: ElevatedButton(onPressed: () => _showOp(w, true), style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), child: const Text('وارد'))), const SizedBox(width: 8), Expanded(child: ElevatedButton(onPressed: () => _showOp(w, false), style: ElevatedButton.styleFrom(backgroundColor: Colors.red, foregroundColor: Colors.white), child: const Text('صادر'))), const SizedBox(width: 8), Expanded(child: OutlinedButton(onPressed: () => _showOps(w), child: const Text('السجل')))]), ])); }))]));
   }
-
-  void _addDialog() {
-    final nameC = TextEditingController();
-    final amountC = TextEditingController();
-    showDialog(
-      context: context,
-      builder: (_) => AlertDialog(
-        title: const Text('محفظة جديدة'),
-        content: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            TextField(controller: nameC, decoration: const InputDecoration(labelText: 'اسم المحفظة')),
-            TextField(controller: amountC, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')),
-          ],
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')),
-          ElevatedButton(
-            onPressed: () async {
-              final name = nameC.text.trim();
-              final amount = double.tryParse(amountC.text) ?? 0;
-              if (name.isEmpty) return;
-              await AppData.addWallet(name, amount);
-              if (mounted) {
-                Navigator.pop(context);
-                setState(() {});
-              }
-            },
-            child: const Text('حفظ'),
-          ),
-        ],
-      ),
-    );
-  }
+  void _showOps(Wallet w) { final ops = AppData.walletOps.where((o)=>o.walletId==w.id).toList(); showModalBottomSheet(context: context, builder: (_) => ListView(children: [ListTile(title: Text('سجل ${w.type} ${w.phone}')), ...ops.map((o) => ListTile(title: Text('${o.isIn ? "وارد" : "صادر"} ${o.amount.toInt()} ج + رسوم ${o.fee.toInt()}'), subtitle: Text('${o.date} ${o.time} - رقم ${o.opNumber} - ${o.note}'), trailing: IconButton(icon: const Icon(Icons.delete, color: Colors.red), onPressed: () async { await AppData.deleteOp(o.id); Navigator.pop(context); setState((){}); }))) ])); }
+  void _showOp(Wallet w, bool isIn) { final a = TextEditingController(); final f = TextEditingController(); final n = TextEditingController(); final to = TextEditingController(); showDialog(context: context, builder: (_) => AlertDialog(title: Text('${isIn ? "وارد" : "صادر"} - ${w.type}'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: a, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), TextField(controller: f, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'الرسوم')), TextField(controller: to, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'إلى رقم')), TextField(controller: n, decoration: const InputDecoration(labelText: 'ملحوظة'))]), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('إلغاء')), ElevatedButton(onPressed: () async { final err = AppData.addOp(w.id, isIn, double.tryParse(a.text) ?? 0, double.tryParse(f.text) ?? 0, n.text, to.text); if (err != null) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err))); return; } Navigator.pop(context); setState((){}); }, child: const Text('حفظ'))])); }
 }
