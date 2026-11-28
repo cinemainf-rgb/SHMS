@@ -2,8 +2,6 @@ import 'package:flutter/material.dart';
 import '../data/app_data.dart';
 import '../stock/stock_screen.dart';
 import '../sales/sales_screen.dart';
-import '../debts/debts_screen.dart';
-import '../more/more_screen.dart';
 
 class TempScreen extends StatelessWidget {
   final String title;
@@ -56,7 +54,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              // 1 - الهيدر
               Row(
                 children: [
                   const Text(
@@ -82,8 +79,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-
-              // 2 - البحث
               TextField(
                 onChanged: (v) => setState(() => search = v),
                 decoration: InputDecoration(
@@ -98,8 +93,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // 3 - بطاقة واحدة بس - مفيش تكرار للديون والمصروفات
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(16),
@@ -145,8 +138,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-
-              // 4 - التنبيه
               Container(
                 width: double.infinity,
                 padding: const EdgeInsets.all(12),
@@ -160,8 +151,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: 12),
-
-              // 5 - تقفيل اليوم
               SizedBox(
                 width: double.infinity,
                 child: ElevatedButton(
@@ -194,8 +183,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ),
               ),
               const SizedBox(height: 16),
-
-              // 6 - الجريد - 9 كروت بس - مربعة 105x105
               Wrap(
                 spacing: 12,
                 runSpacing: 12,
@@ -205,18 +192,16 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _menu(context, '📦', 'المخزون', StockScreen(),
                       badge: '${AppData.lowStockCount}'),
                   _menu(context, '🛒', 'المبيعات', SalesScreen()),
-                  _menu(context, '👥', 'الديون', DebtsScreen(),
+                  _menu(context, '👥', 'الديون', TempScreen('الديون'),
                       badge: '${AppData.dueDebtsCount}'),
                   _menu(context, '💸', 'المصروفات', TempScreen('المصروفات')),
                   _menu(context, '🔧', 'الصيانة', TempScreen('الصيانة'),
                       badge: '${AppData.maintenanceCount}'),
                   _menu(context, '📊', 'التقارير', TempScreen('التقارير')),
-                  _menu(context, '⋯', 'المزيد', MoreScreen()),
+                  _menu(context, '⋯', 'المزيد', TempScreen('المزيد')),
                 ],
               ),
               const SizedBox(height: 16),
-
-              // 7 - سجل العمليات
               Row(
                 children: [
                   const Text(
