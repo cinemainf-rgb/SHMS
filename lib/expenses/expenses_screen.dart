@@ -1,54 +1,9 @@
 import 'package:flutter/material.dart';
-
-class ExpensesScreen extends StatelessWidget {
-  const ExpensesScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE8F5F2),
-      appBar: AppBar(
-        title: const Text('المصروفات'),
-        backgroundColor: const Color(0xFF0F3D3A),
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: const Color(0xFF0F3D3A), borderRadius: BorderRadius.circular(16)),
-            child: Row(
-              children: [
-                const Text('مصروفات اليوم', style: TextStyle(color: Colors.white70)),
-                const Spacer(),
-                const Text('350 ج', style: TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-              ],
-            ),
-          ),
-          const SizedBox(height: 12),
-          _item('💡', 'كهرباء', '150 ج', '23/11'),
-          _item('📦', 'شحن بضاعة', '120 ج', '23/11'),
-          _item('🧹', 'نظافة', '80 ج', '23/11'),
-        ],
-      ),
-    );
+import '../data/app_data.dart';
+class ExpensesScreen extends StatefulWidget { const ExpensesScreen({super.key}); @override State<ExpensesScreen> createState() => _ExpensesScreenState(); }
+class _ExpensesScreenState extends State<ExpensesScreen> {
+  @override Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text('المصروفات'), backgroundColor: const Color(0xFF0F3D3A), foregroundColor: Colors.white), backgroundColor: const Color(0xFFE8F5F2), floatingActionButton: FloatingActionButton(backgroundColor: const Color(0xFF0F3D3A), onPressed: _add, child: const Icon(Icons.add, color: Colors.white)), body: ListView(children: [Padding(padding: const EdgeInsets.all(12), child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Text('مصروف اليوم: ${AppData.todayExpenses.toInt()} ج', style: const TextStyle(fontWeight: FontWeight.bold)))), ...AppData.expenses.map((e) => Container(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Row(children: [Expanded(child: Text('${e.type} - ${e.note}')), Text('${e.amount.toInt()} ج', style: const TextStyle(color: Colors.red, fontWeight: FontWeight.bold)), Text('  ${e.date}', style: const TextStyle(color: Colors.grey, fontSize: 11))])))]));
   }
-
-  Widget _item(String emoji, String title, String amount, String date) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
-          const SizedBox(width: 12),
-          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-          Text(date, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          const SizedBox(width: 8),
-          Text(amount, style: const TextStyle(fontWeight: FontWeight.bold, color: Colors.red)),
-        ],
-      ),
-    );
-  }
+  void _add() { final t = TextEditingController(); final a = TextEditingController(); final n = TextEditingController(); String from = 'CASH'; showDialog(context: context, builder: (_) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(title: const Text('مصروف جديد'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: t, decoration: const InputDecoration(labelText: 'النوع - كهرباء / شحن / نظافة')), TextField(controller: a, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), TextField(controller: n, decoration: const InputDecoration(labelText: 'ملحوظة')), DropdownButton<String>(value: from, isExpanded: true, items: [const DropdownMenuItem(value: 'CASH', child: Text('الكاش')), ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text('${w.type} ${w.phone}')))], onChanged: (v)=>setD(()=>from=v!))]), actions: [ElevatedButton(onPressed: () { final err = AppData.addExpense(t.text, double.tryParse(a.text) ?? 0, from, n.text); if (err != null) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err))); return; } Navigator.pop(context); setState((){}); }, child: const Text('حفظ'))]))); }
 }
