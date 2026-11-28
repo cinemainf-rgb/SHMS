@@ -46,21 +46,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(height: 12),
               SizedBox(width: double.infinity, child: ElevatedButton(style: ElevatedButton.styleFrom(backgroundColor: const Color(0xFF0F3D3A), padding: const EdgeInsets.symmetric(vertical: 14)), onPressed: () { final r = AppData.closeDay(AppData.cash); showDialog(context: context, builder: (_) => AlertDialog(title: const Text('تقفيل اليوم'), content: Text('المتوقعة: ${r['expected']} ج\nالفعلية: ${r['actual']} ج\nالفرق: ${r['diff']} ج'), actions: [TextButton(onPressed: () => Navigator.pop(context), child: const Text('تمام'))])); }, child: const Text('تقفيل اليوم 📅', style: TextStyle(color: Colors.white, fontSize: 16)))),
               const SizedBox(height: 16),
-              Wrap(
-                spacing: 12,
-                runSpacing: 12,
-                children: [
-                  _menu(context, '🏧', 'المكن', MachinesScreen()),
-                  _menu(context, '💳', 'المحافظ', WalletsScreen()),
-                  _menu(context, '📦', 'المخزون', StockScreen(), badge: '${AppData.lowStockCount}'),
-                  _menu(context, '🛒', 'المبيعات', SalesScreen()),
-                  _menu(context, '👥', 'الديون', DebtsScreen(), badge: '${AppData.dueDebtsCount}'),
-                  _menu(context, '💸', 'المصروفات', ExpensesScreen()),
-                  _menu(context, '🔧', 'الصيانة', MaintenanceScreen(), badge: '${AppData.maintenanceCount}'),
-                  _menu(context, '📊', 'التقارير', ReportsScreen()),
-                  _menu(context, '⋯', 'المزيد', MoreScreen()),
-                ],
-              ),
+              // صف 1
+              Row(children: [Expanded(child: _menu(context, '🏧', 'المكن', MachinesScreen())), const SizedBox(width: 12), Expanded(child: _menu(context, '💳', 'المحافظ', WalletsScreen())), const SizedBox(width: 12), Expanded(child: _menu(context, '📦', 'المخزون', StockScreen(), badge: '${AppData.lowStockCount}'))]),
+              const SizedBox(height: 12),
+              // صف 2
+              Row(children: [Expanded(child: _menu(context, '🛒', 'المبيعات', SalesScreen())), const SizedBox(width: 12), Expanded(child: _menu(context, '👥', 'الديون', DebtsScreen(), badge: '${AppData.dueDebtsCount}')), const SizedBox(width: 12), Expanded(child: _menu(context, '💸', 'المصروفات', ExpensesScreen()))]),
+              const SizedBox(height: 12),
+              // صف 3
+              Row(children: [Expanded(child: _menu(context, '🔧', 'الصيانة', MaintenanceScreen(), badge: '${AppData.maintenanceCount}')), const SizedBox(width: 12), Expanded(child: _menu(context, '📊', 'التقارير', ReportsScreen())), const SizedBox(width: 12), Expanded(child: _menu(context, '⋯', 'المزيد', MoreScreen()))]),
               const SizedBox(height: 16),
               Row(children: [const Text('سجل العمليات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), const Spacer(), TextButton(onPressed: () {}, child: const Text('عرض كل العمليات →'))]),
               const SizedBox(height: 8),
@@ -75,14 +68,14 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _menu(BuildContext context, String emoji, String label, Widget page, {String? badge}) {
     return InkWell(
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
-      child: Stack(
-        children: [
-          SizedBox(
-            width: 105,
-            height: 105,
-            child: Container(
-              decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-              child: Column(
+      child: AspectRatio(
+        aspectRatio: 1.0,
+        child: Container(
+          decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+          child: Stack(
+            fit: StackFit.expand,
+            children: [
+              Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   Text(emoji, style: const TextStyle(fontSize: 24)),
@@ -90,19 +83,19 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
                 ],
               ),
-            ),
+              if (badge != null && badge != '0')
+                Positioned(
+                  top: 6,
+                  left: 6,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20)),
+                    child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                  ),
+                ),
+            ],
           ),
-          if (badge != null && badge != '0')
-            Positioned(
-              top: 6,
-              left: 6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20)),
-                child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-              ),
-            ),
-        ],
+        ),
       ),
     );
   }
