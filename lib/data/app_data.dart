@@ -1,121 +1,118 @@
+import 'dart:convert';
 import 'package:shared_preferences/shared_preferences.dart';
 
 class Operation {
-  final String time;
-  final String date;
   final String title;
   final double amount;
-  Operation(this.time, this.date, this.title, this.amount);
+  final String time;
+  Operation({required this.title, required this.amount, required this.time});
+  Map<String, dynamic> toJson() => {'title': title, 'amount': amount, 'time': time};
+  factory Operation.fromJson(Map<String, dynamic> j) => Operation(title: j['title'], amount: (j['amount'] as num).toDouble(), time: j['time']);
 }
 
-class Debt {
-  final String name;
-  final double amount;
-  final String date;
-  Debt(this.name, this.amount, this.date);
+class WalletItem {
+  String name;
+  double balance;
+  WalletItem({required this.name, required this.balance});
+  Map<String, dynamic> toJson() => {'name': name, 'balance': balance};
+  factory WalletItem.fromJson(Map<String, dynamic> j) => WalletItem(name: j['name'], balance: (j['balance'] as num).toDouble());
+}
+
+class DebtItem {
+  String name;
+  double amount;
+  String date;
+  DebtItem({required this.name, required this.amount, required this.date});
+  Map<String, dynamic> toJson() => {'name': name, 'amount': amount, 'date': date};
+  factory DebtItem.fromJson(Map<String, dynamic> j) => DebtItem(name: j['name'], amount: (j['amount'] as num).toDouble(), date: j['date']);
 }
 
 class AppData {
-  static double cash = 0;
-  static double todaySales = 0;
-  static double todayProfit = 0;
-  static double todayExpenses = 0;
-  static double debts = 0;
-  static double walletsBalance = 0;
-  static double totalAssets = 0;
-  static int dueDebtsCount = 0;
-  static int lowStockCount = 0;
-  static int maintenanceCount = 0;
-  static int todayOperations = 0;
+  // قديم - متسبش
+  static double cash = 8500;
   static bool hideBalances = false;
-  static bool isLoaded = false;
-
   static List<Operation> operations = [];
-  static List<Debt> debtsList = [];
 
-  static double get netToday => todayProfit - todayExpenses;
+  // محافظ - قديم + جديد
+  static List<WalletItem> wallets = [
+    WalletItem(name: 'فودافون كاش', balance: 12000),
+    WalletItem(name: 'انستا باي', balance: 8000),
+    WalletItem(name: 'اورانج كاش', balance: 6500),
+    WalletItem(name: 'اتصالات كاش', balance: 6000),
+  ];
 
-  // تحميل من قاعدة البيانات الحقيقية
+  // ديون - قديم زي ما هو، مش هتتغير دلوقتي
+  static List<DebtItem> debts = [
+    DebtItem(name: 'أحمد', amount: 500, date: '23/11'),
+    DebtItem(name: 'محمد', amount: 400, date: '22/11'),
+    DebtItem(name: 'علي', amount: 300, date: '21/11'),
+  ];
+
+  // مخزون وصيانة - قيم قديمة للحفاظ على البادجات
+  static int lowStockCount = 2;
+  static int maintenanceCount = 1;
+
+  static double get walletsBalance {
+    double s = 0;
+    for (var w in wallets) s += w.balance;
+    return s;
+  }
+
+  static double get totalAssets => cash + walletsBalance + 11300;
+  static int get dueDebtsCount => debts.length;
+
   static Future<void> load() async {
-    if (isLoaded) return;
-    final prefs = await SharedPreferences.getInstance();
-    bool firstRun = prefs.getBool('firstRun') ?? true;
+    final p = await SharedPreferences.getInstance();
+    cash = p.getDouble('cash') ?? 8500;
+    hideBalances = p.getBool('hide') ?? false;
 
-    if (firstRun) {
-      // أول مرة بس - حط أرقامك الحقيقية هنا مرة واحدة
-      cash = 8500;
-      todaySales = 0;
-      todayProfit = 0;
-      todayExpenses = 0;
-      debts = 1200;
-      walletsBalance = 32500;
-      totalAssets = 52300;
-      dueDebtsCount = 3;
-      lowStockCount = 2;
-      maintenanceCount = 1;
-      todayOperations = 0;
-
-      // ديون أول مرة
-      debtsList = [
-        Debt('أحمد', 500, '23/11'),
-        Debt('محمد', 400, '22/11'),
-        Debt('علي', 300, '21/11'),
-      ];
-
-      // عمليات أول مرة - فاضية عشان لسه مبيعتش النهاردة
-      operations = [];
-
-      await prefs.setBool('firstRun', false);
-      await save();
-    } else {
-      cash = prefs.getDouble('cash') ?? 0;
-      todaySales = prefs.getDouble('todaySales') ?? 0;
-      todayProfit = prefs.getDouble('todayProfit') ?? 0;
-      todayExpenses = prefs.getDouble('todayExpenses') ?? 0;
-      debts = prefs.getDouble('debts') ?? 0;
-      walletsBalance = prefs.getDouble('walletsBalance') ?? 0;
-      totalAssets = prefs.getDouble('totalAssets') ?? 0;
-      dueDebtsCount = prefs.getInt('dueDebtsCount') ?? 0;
-      lowStockCount = prefs.getInt('lowStockCount') ?? 0;
-      maintenanceCount = prefs.getInt('maintenanceCount') ?? 0;
-      todayOperations = prefs.getInt('todayOperations') ?? 0;
+    final w = p.getString('wallets');
+    if (w != null) {
+      try {
+        final list = jsonDecode(w) as List;
+        wallets = list.map((e) => WalletItem.fromJson(e)).toList();
+      } catch (_) {}
     }
-    isLoaded = true;
+
+    final d = p.getString('debts');
+    if (d != null) {
+      try {
+        final list = jsonDecode(d) as List;
+        debts = list.map((e) => DebtItem.fromJson(e)).toList();
+      } catch (_) {}
+    }
+
+    final o = p.getString('operations');
+    if (o != null) {
+      try {
+        final list = jsonDecode(o) as List;
+        operations = list.map((e) => Operation.fromJson(e)).toList();
+      } catch (_) {}
+    }
   }
 
-  // حفظ في قاعدة البيانات الحقيقية
   static Future<void> save() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setDouble('cash', cash);
-    await prefs.setDouble('todaySales', todaySales);
-    await prefs.setDouble('todayProfit', todayProfit);
-    await prefs.setDouble('todayExpenses', todayExpenses);
-    await prefs.setDouble('debts', debts);
-    await prefs.setDouble('walletsBalance', walletsBalance);
-    await prefs.setDouble('totalAssets', totalAssets);
-    await prefs.setInt('dueDebtsCount', dueDebtsCount);
-    await prefs.setInt('lowStockCount', lowStockCount);
-    await prefs.setInt('maintenanceCount', maintenanceCount);
-    await prefs.setInt('todayOperations', todayOperations);
+    final p = await SharedPreferences.getInstance();
+    await p.setDouble('cash', cash);
+    await p.setBool('hide', hideBalances);
+    await p.setString('wallets', jsonEncode(wallets.map((e) => e.toJson()).toList()));
+    await p.setString('debts', jsonEncode(debts.map((e) => e.toJson()).toList()));
+    await p.setString('operations', jsonEncode(operations.map((e) => e.toJson()).toList()));
   }
 
-  static Future<void> addOperation(String title, double amount) async {
-    operations.insert(0, Operation('07:45 م', '23/11', title, amount));
-    if (amount > 0) {
-      cash += amount;
-      todaySales += amount;
-    } else {
-      cash += amount;
-      todayExpenses += -amount;
-    }
-    todayOperations++;
-    totalAssets = cash + walletsBalance;
+  // محافظ بس - الجديد
+  static Future<void> addWallet(String name, double balance) async {
+    wallets.add(WalletItem(name: name, balance: balance));
     await save();
   }
 
-  static Map<String, double> closeDay(double actualCash) {
+  static Future<void> deleteWallet(int index) async {
+    wallets.removeAt(index);
+    await save();
+  }
+
+  static Map<String, dynamic> closeDay(double actual) {
     double expected = cash;
-    double diff = actualCash - expected;
-    return {'expected': expected, 'actual': actualCash, 'diff': diff};
+    return {'expected': expected, 'actual': actual, 'diff': actual - expected};
   }
 }
