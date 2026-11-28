@@ -11,10 +11,7 @@ class TempScreen extends StatelessWidget {
   const TempScreen(this.title, {super.key});
   @override
   Widget build(BuildContext context) {
-    return Scaffold(
-      appBar: AppBar(title: Text(title)),
-      body: Center(child: Text(title)),
-    );
+    return Scaffold(appBar: AppBar(title: Text(title)), body: Center(child: Text(title)));
   }
 }
 
@@ -27,25 +24,16 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   String search = "";
   bool loading = true;
-
   @override
   void initState() {
     super.initState();
-    AppData.load().then((_) {
-      if (mounted) setState(() => loading = false);
-    });
+    AppData.load().then((_) { if (mounted) setState(() => loading = false); });
   }
 
   @override
   Widget build(BuildContext context) {
-    if (loading) {
-      return const Scaffold(body: Center(child: CircularProgressIndicator()));
-    }
-    final ops = AppData.operations.where((op) {
-      if (search.isEmpty) return true;
-      return op.title.contains(search);
-    }).toList();
-
+    if (loading) return const Scaffold(body: Center(child: CircularProgressIndicator()));
+    final ops = AppData.operations.where((op) => search.isEmpty ? true : op.title.contains(search)).toList();
     return Scaffold(
       backgroundColor: const Color(0xFFE8F5F2),
       body: SafeArea(
@@ -59,22 +47,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   const Text('FAZLAKA PAY', style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Color(0xFF0F3D3A))),
                   const Spacer(),
                   const Text('23/11/2026', style: TextStyle(color: Colors.grey)),
-                  IconButton(
-                    icon: Icon(AppData.hideBalances ? Icons.visibility_off : Icons.visibility),
-                    onPressed: () => setState(() => AppData.hideBalances = !AppData.hideBalances),
-                  ),
+                  IconButton(icon: Icon(AppData.hideBalances ? Icons.visibility_off : Icons.visibility), onPressed: () => setState(() => AppData.hideBalances = !AppData.hideBalances)),
                 ],
               ),
               const SizedBox(height: 12),
               TextField(
                 onChanged: (v) => setState(() => search = v),
-                decoration: InputDecoration(
-                  hintText: 'ابحث: عميل / منتج / فاتورة / دين',
-                  prefixIcon: const Icon(Icons.search),
-                  filled: true,
-                  fillColor: Colors.white,
-                  border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
-                ),
+                decoration: InputDecoration(hintText: 'ابحث: عميل / منتج / فاتورة / دين', prefixIcon: const Icon(Icons.search), filled: true, fillColor: Colors.white, border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none)),
               ),
               const SizedBox(height: 12),
               Container(
@@ -84,13 +63,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Row(
-                      children: [
-                        const Text('إجمالي الأصول', style: TextStyle(color: Colors.white70)),
-                        const Spacer(),
-                        Text(AppData.hideBalances ? '**** ج' : '${AppData.totalAssets} ج', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold)),
-                      ],
-                    ),
+                    Row(children: [const Text('إجمالي الأصول', style: TextStyle(color: Colors.white70)), const Spacer(), Text(AppData.hideBalances ? '**** ج' : '${AppData.totalAssets} ج', style: const TextStyle(color: Colors.white, fontSize: 20, fontWeight: FontWeight.bold))]),
                     const SizedBox(height: 8),
                     Text(AppData.hideBalances ? 'النقدية: ****' : 'النقدية: ${AppData.cash} ج', style: const TextStyle(color: Colors.white)),
                     const SizedBox(height: 6),
@@ -138,35 +111,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 ],
               ),
               const SizedBox(height: 12),
-              Row(
-                children: [
-                  const Text('سجل العمليات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-                  const Spacer(),
-                  TextButton(onPressed: () {}, child: const Text('عرض كل العمليات →')),
-                ],
-              ),
+              Row(children: [const Text('سجل العمليات', style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)), const Spacer(), TextButton(onPressed: () {}, child: const Text('عرض كل العمليات →'))]),
               const SizedBox(height: 8),
               if (ops.isEmpty)
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                  child: const Text('مفيش عمليات النهاردة - ابدأ ببيع أول منتج من المبيعات', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)),
-                )
+                Container(width: double.infinity, padding: const EdgeInsets.all(16), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: const Text('مفيش عمليات النهاردة - ابدأ ببيع أول منتج من المبيعات', textAlign: TextAlign.center, style: TextStyle(color: Colors.grey)))
               else
-                ...ops.map((op) => Container(
-                      margin: const EdgeInsets.only(bottom: 8),
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-                      child: Row(
-                        children: [
-                          Text(op.time, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                          const SizedBox(width: 12),
-                          Expanded(child: Text(op.title)),
-                          Text('${op.amount} ج', style: TextStyle(color: op.amount >= 0 ? Colors.green : Colors.red, fontWeight: FontWeight.bold)),
-                        ],
-                      ),
-                    )),
+                ...ops.map((op) => Container(margin: const EdgeInsets.only(bottom: 8), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Row(children: [Text(op.time, style: const TextStyle(color: Colors.grey, fontSize: 12)), const SizedBox(width: 12), Expanded(child: Text(op.title)), Text('${op.amount} ج', style: TextStyle(color: op.amount >= 0 ? Colors.green : Colors.red, fontWeight: FontWeight.bold))]))),
             ],
           ),
         ),
@@ -177,11 +127,12 @@ class _DashboardScreenState extends State<DashboardScreen> {
   Widget _menu(BuildContext context, String emoji, String label, Widget page, {String? badge}) {
     return InkWell(
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => page)),
-      child: Stack(
-        children: [
-          Container(
-            decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
-            child: Column(
+      child: Container(
+        decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(18)),
+        child: Stack(
+          fit: StackFit.expand,
+          children: [
+            Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
                 Text(emoji, style: const TextStyle(fontSize: 24)),
@@ -189,18 +140,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 Text(label, textAlign: TextAlign.center, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
               ],
             ),
-          ),
-          if (badge != null && badge != '0')
-            Positioned(
-              top: 6,
-              left: 6,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20)),
-                child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+            if (badge != null && badge != '0')
+              Positioned(
+                top: 6,
+                left: 6,
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                  decoration: BoxDecoration(color: Colors.red, borderRadius: BorderRadius.circular(20)),
+                  child: Text(badge, style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
+                ),
               ),
-            ),
-        ],
+          ],
+        ),
       ),
     );
   }
