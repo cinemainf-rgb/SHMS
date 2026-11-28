@@ -14,6 +14,10 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
   late AnimationController _pulse;
   late AnimationController _fade;
 
+  static const Color deepGreen = Color(0xFF0F3D3A);
+  static const Color gold = Color(0xFFC9A86A);
+  static const Color goldLight = Color(0xFFE8C87E);
+
   Future<void> _bio() async {
     try {
       final auth = LocalAuthentication();
@@ -66,12 +70,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
     return '$h:${n.minute.toString().padLeft(2, '0')}';
   }
 
-  String get _date {
-    final n = DateTime.now();
-    const m = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
-    return '${n.day} • ${m[n.month - 1]} • ${n.year}';
-  }
-
   String get _greeting {
     final h = DateTime.now().hour;
     if (h < 12) return 'صباح الفل';
@@ -84,68 +82,81 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
     return Scaffold(
       body: Stack(
         children: [
-          // الخلفية الواو - نور متحرك
           Container(
             decoration: const BoxDecoration(
               gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [Color(0xFF0F3D3A), Color(0xFF0A2A27), Color(0xFF051312)],
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0xFF123F3B), Color(0xFF0A2A27), Color(0xFF051312)],
               ),
             ),
           ),
-          Positioned(top: -60, right: -60, child: _glow(220, Colors.teal.withOpacity(0.25))),
-          Positioned(bottom: 120, left: -80, child: _glow(260, const Color(0xFF1A5C57).withOpacity(0.35))),
-          Positioned(top: 180, left: 40, child: _glow(120, Colors.white.withOpacity(0.05))),
+          Positioned(top: -40, right: -40, child: _glow(180, gold.withOpacity(0.18))),
+          Positioned(bottom: 140, left: -70, child: _glow(240, deepGreen.withOpacity(0.5))),
+          Positioned(top: 200, left: 30, child: _glow(100, Colors.white.withOpacity(0.04))),
 
           SafeArea(
             child: FadeTransition(
               opacity: _fade,
               child: Column(
+                mainAxisAlignment: MainAxisAlignment.spaceEvenly,
                 children: [
-                  const SizedBox(height: 6),
-                  Text(_greeting, style: TextStyle(color: Colors.white.withOpacity(0.7), fontSize: 14, fontWeight: FontWeight.w500)),
-                  const SizedBox(height: 4),
-                  Text(_time, style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w200, letterSpacing: 1, height: 1)),
-                  const SizedBox(height: 4),
-                  Text(_date, style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
-                  const SizedBox(height: 16),
+                  Column(
+                    children: [
+                      Text(_greeting, style: const TextStyle(color: gold, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                      const SizedBox(height: 6),
+                      Text(_time, style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w200, letterSpacing: 1, height: 1)),
+                      const SizedBox(height: 6),
+                      Directionality(
+                        textDirection: TextDirection.ltr,
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Text('${DateTime.now().day}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                            Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
+                            Text(['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][DateTime.now().month - 1], style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                            Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
+                            Text('${DateTime.now().year}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                          ],
+                        ),
+                      ),
+                    ],
+                  ),
 
-                  // كارت زجاجي بيلمع
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+                    padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
                     decoration: BoxDecoration(
-                      gradient: LinearGradient(colors: [Colors.white.withOpacity(0.14), Colors.white.withOpacity(0.05)]),
-                      borderRadius: BorderRadius.circular(22),
-                      border: Border.all(color: Colors.white.withOpacity(0.2)),
-                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 20, offset: const Offset(0, 8))],
+                      gradient: LinearGradient(colors: [Colors.white.withOpacity(0.12), Colors.white.withOpacity(0.04)]),
+                      borderRadius: BorderRadius.circular(24),
+                      border: Border.all(color: gold.withOpacity(0.35), width: 1),
+                      boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 10))],
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          width: 48, height: 48,
+                          width: 50, height: 50,
                           decoration: BoxDecoration(
-                            gradient: const LinearGradient(colors: [Color(0xFF2DD4BF), Color(0xFF0F3D3A)]),
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [BoxShadow(color: const Color(0xFF2DD4BF).withOpacity(0.4), blurRadius: 16, offset: const Offset(0, 4))],
+                            gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]),
+                            borderRadius: BorderRadius.circular(15),
+                            boxShadow: [BoxShadow(color: gold.withOpacity(0.5), blurRadius: 18, offset: const Offset(0, 5))],
                           ),
-                          child: const Center(child: Text('F', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900))),
+                          child: const Center(child: Text('F', style: TextStyle(color: Color(0xFF0F3D3A), fontSize: 28, fontWeight: FontWeight.w900))),
                         ),
-                        const SizedBox(width: 13),
+                        const SizedBox(width: 14),
                         const Column(
                           crossAxisAlignment: CrossAxisAlignment.center,
                           children: [
-                            Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.4)),
-                            SizedBox(height: 3),
+                            Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                            SizedBox(height: 4),
                             Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                SizedBox(width: 20, child: Divider(color: Colors.tealAccent, thickness: 1.2)),
-                                SizedBox(width: 7),
-                                Text('إدارة المحل', style: TextStyle(color: Colors.tealAccent, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2)),
-                                SizedBox(width: 7),
-                                SizedBox(width: 20, child: Divider(color: Colors.tealAccent, thickness: 1.2)),
+                                SizedBox(width: 22, child: Divider(color: gold, thickness: 1.2)),
+                                SizedBox(width: 8),
+                                Text('إدارة المحل', style: TextStyle(color: gold, fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 2.2)),
+                                SizedBox(width: 8),
+                                SizedBox(width: 22, child: Divider(color: gold, thickness: 1.2)),
                               ],
                             ),
                           ],
@@ -153,70 +164,70 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                       ],
                     ),
                   ),
-                  const SizedBox(height: 20),
 
-                  // نقط PIN - بتهز لو غلط
-                  AnimatedContainer(
-                    duration: const Duration(milliseconds: 200),
-                    transform: Matrix4.translationValues(_wrong ? 6 : 0, 0, 0),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: List.generate(4, (i) => AnimatedContainer(
-                        duration: const Duration(milliseconds: 180),
-                        margin: const EdgeInsets.symmetric(horizontal: 9),
-                        width: i < pin.length ? 17 : 13,
-                        height: i < pin.length ? 17 : 13,
-                        decoration: BoxDecoration(
-                          color: _wrong ? Colors.redAccent : (i < pin.length ? Colors.white : Colors.transparent),
-                          shape: BoxShape.circle,
-                          border: Border.all(color: _wrong ? Colors.redAccent : Colors.white38, width: 1.4),
-                          boxShadow: i < pin.length ? [BoxShadow(color: Colors.white.withOpacity(0.3), blurRadius: 8)] : null,
-                        ),
-                      )),
-                    ),
-                  ),
-                  const SizedBox(height: 16),
-
-                  _row([_KeyData('1',''), _KeyData('2','ABC'), _KeyData('3','DEF')]),
-                  _row([_KeyData('4','GHI'), _KeyData('5','JKL'), _KeyData('6','MNO')]),
-                  _row([_KeyData('7','PQRS'), _KeyData('8','TUV'), _KeyData('9','WXYZ')]),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
+                  Column(
                     children: [
-                      _keyButton(icon: Icons.backspace_outlined, onTap: () => _onKey('back')),
-                      _keyButton(label: '0', sub: '+', onTap: () => _onKey('0')),
-                      const SizedBox(width: 80, height: 80),
+                      AnimatedContainer(
+                        duration: const Duration(milliseconds: 200),
+                        transform: Matrix4.translationValues(_wrong ? 6 : 0, 0, 0),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(4, (i) => AnimatedContainer(
+                            duration: const Duration(milliseconds: 180),
+                            margin: const EdgeInsets.symmetric(horizontal: 10),
+                            width: i < pin.length ? 16 : 12,
+                            height: i < pin.length ? 16 : 12,
+                            decoration: BoxDecoration(
+                              color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.transparent),
+                              shape: BoxShape.circle,
+                              border: Border.all(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.white38), width: 1.4),
+                              boxShadow: i < pin.length ? [BoxShadow(color: gold.withOpacity(0.4), blurRadius: 10)] : null,
+                            ),
+                          )),
+                        ),
+                      ),
+                      const SizedBox(height: 18),
+                      _row([_KeyData('1',''), _KeyData('2','ABC'), _KeyData('3','DEF')]),
+                      _row([_KeyData('4','GHI'), _KeyData('5','JKL'), _KeyData('6','MNO')]),
+                      _row([_KeyData('7','PQRS'), _KeyData('8','TUV'), _KeyData('9','WXYZ')]),
+                      Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          _keyButton(icon: Icons.backspace_outlined, onTap: () => _onKey('back')),
+                          _keyButton(label: '0', sub: '+', onTap: () => _onKey('0')),
+                          const SizedBox(width: 82, height: 82),
+                        ],
+                      ),
                     ],
                   ),
-                  const SizedBox(height: 14),
 
-                  // البصمة اللي بتنبض - الواو هنا
-                  GestureDetector(
-                    onTap: _bio,
-                    child: AnimatedBuilder(
-                      animation: _pulse,
-                      builder: (context, child) {
-                        return Container(
-                          width: 76, height: 76,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            gradient: LinearGradient(colors: [Colors.white.withOpacity(0.22), Colors.white.withOpacity(0.05)]),
-                            border: Border.all(color: Colors.tealAccent.withOpacity(0.6 - _pulse.value * 0.3), width: 1.5),
-                            boxShadow: [
-                              BoxShadow(color: Colors.tealAccent.withOpacity(0.25 * (1 - _pulse.value)), blurRadius: 30, spreadRadius: 6 + _pulse.value * 10),
-                              BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 16, offset: const Offset(0, 6)),
-                            ],
-                          ),
-                          child: const Icon(Icons.fingerprint, color: Colors.white, size: 36),
-                        );
-                      },
-                    ),
+                  Column(
+                    children: [
+                      GestureDetector(
+                        onTap: _bio,
+                        child: AnimatedBuilder(
+                          animation: _pulse,
+                          builder: (context, child) {
+                            return Container(
+                              width: 74, height: 74,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                gradient: LinearGradient(colors: [gold.withOpacity(0.25), Colors.white.withOpacity(0.05)]),
+                                border: Border.all(color: gold.withOpacity(0.7 - _pulse.value * 0.3), width: 1.5),
+                                boxShadow: [
+                                  BoxShadow(color: gold.withOpacity(0.3 * (1 - _pulse.value)), blurRadius: 32, spreadRadius: 6 + _pulse.value * 10),
+                                  BoxShadow(color: Colors.black.withOpacity(0.35), blurRadius: 16, offset: const Offset(0, 6)),
+                                ],
+                              ),
+                              child: const Icon(Icons.fingerprint, color: goldLight, size: 36),
+                            );
+                          },
+                        ),
+                      ),
+                      const SizedBox(height: 12),
+                      Container(width: 110, height: 3.5, decoration: BoxDecoration(color: gold.withOpacity(0.4), borderRadius: BorderRadius.circular(10))),
+                    ],
                   ),
-                  const SizedBox(height: 10),
-                  Text('المس للفتح بالبصمة  •  أو اكتب الرقم', style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 11)),
-                  const SizedBox(height: 12),
-                  Container(width: 120, height: 4, decoration: BoxDecoration(color: Colors.white.withOpacity(0.25), borderRadius: BorderRadius.circular(10))),
-                  const SizedBox(height: 8),
                 ],
               ),
             ),
@@ -232,14 +243,14 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
 
   Widget _keyButton({String? label, String? sub, IconData? icon, required VoidCallback onTap}) {
     return Container(
-      width: 80, height: 80, margin: const EdgeInsets.all(4),
+      width: 82, height: 82, margin: const EdgeInsets.all(4),
       child: Material(
-        color: Colors.white.withOpacity(0.07),
+        color: Colors.white.withOpacity(0.10),
         shape: const CircleBorder(),
         clipBehavior: Clip.antiAlias,
         child: InkWell(
           customBorder: const CircleBorder(),
-          splashColor: Colors.tealAccent.withOpacity(0.25),
+          splashColor: gold.withOpacity(0.3),
           onTap: onTap,
           child: Center(
             child: label != null
