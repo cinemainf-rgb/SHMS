@@ -5,9 +5,11 @@ class Operation {
   final String title;
   final double amount;
   final String time;
+  // date نفس time، عشان الكود القديم اللي بيستخدم op.date يفضل شغال
+  String get date => time;
   Operation({required this.title, required this.amount, required this.time});
-  Map<String, dynamic> toJson() => {'title': title, 'amount': amount, 'time': time};
-  factory Operation.fromJson(Map<String, dynamic> j) => Operation(title: j['title'], amount: (j['amount'] as num).toDouble(), time: j['time']);
+  Map<String, dynamic> toJson() => {'title': title, 'amount': amount, 'time': time, 'date': time};
+  factory Operation.fromJson(Map<String, dynamic> j) => Operation(title: j['title'], amount: (j['amount'] as num).toDouble(), time: j['time'] ?? j['date'] ?? '');
 }
 
 class WalletItem {
@@ -39,14 +41,12 @@ class AppData {
     WalletItem(name: 'اتصالات كاش', balance: 6000),
   ];
 
-  // الديون - الاسم الأصلي اللي شاشة الديون بتستخدمه
   static List<DebtItem> debtsList = [
     DebtItem(name: 'أحمد', amount: 500, date: '23/11'),
     DebtItem(name: 'محمد', amount: 400, date: '22/11'),
     DebtItem(name: 'علي', amount: 300, date: '21/11'),
   ];
 
-  // اسم تاني لنفس القايمة، عشان أي كود قديم يستخدم debts يفضل شغال
   static List<DebtItem> get debts => debtsList;
   static set debts(List<DebtItem> v) => debtsList = v;
 
