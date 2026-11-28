@@ -28,17 +28,24 @@ jobs:
           cp -r lib/* temp_app/lib/
           cp pubspec.yaml temp_app/pubspec.yaml
           python3 -c "
-          import pathlib
+          import pathlib, glob
+          # 1 - إذن البصمة
           p = pathlib.Path('temp_app/android/app/src/main/AndroidManifest.xml')
           t = p.read_text()
           if 'USE_BIOMETRIC' not in t:
-              t = t.replace('<manifest', '<manifest xmlns:tools=\"http://schemas.android.com/tools\"', 1)
-              # حط الإذن قبل أول <application
               t = t.replace('<application', '    <uses-permission android:name=\"android.permission.USE_BIOMETRIC\" />\n    <uses-permission android:name=\"android.permission.USE_FINGERPRINT\" />\n    <application', 1)
               p.write_text(t)
               print('BIOMETRIC PERMISSION ADDED')
-          else:
-              print('ALREADY HAS PERMISSION')
+          # 2 - أهم حاجة: خلي MainActivity FragmentActivity عشان البصمة
+          files = glob.glob('temp_app/android/app/src/main/kotlin/**/*.kt', recursive=True)
+          for f in files:
+              fp = pathlib.Path(f)
+              txt = fp.read_text()
+              if 'MainActivity' in txt and 'FlutterActivity' in txt:
+                  txt = txt.replace('FlutterActivity', 'FlutterFragmentActivity')
+                  txt = txt.replace('import io.flutter.embedding.android.FlutterActivity', 'import io.flutter.embedding.android.FlutterFragmentActivity')
+                  fp.write_text(txt)
+                  print('MAIN ACTIVITY FIXED TO FragmentActivity: ' + f)
           "
           cd temp_app
           flutter pub get
