@@ -4,6 +4,7 @@ import '../stock/stock_screen.dart';
 import '../sales/sales_screen.dart';
 import '../debts/debts_screen.dart';
 import '../more/more_screen.dart';
+import '../wallets/wallets_screen.dart';
 
 class TempScreen extends StatelessWidget {
   final String title;
@@ -190,7 +191,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                 runSpacing: 12,
                 children: [
                   _menu(context, '🏧', 'المكن', TempScreen('المكن')),
-                  _menu(context, '💳', 'المحافظ', TempScreen('المحافظ')),
+                  _menu(context, '💳', 'المحافظ', WalletsScreen()),
                   _menu(context, '📦', 'المخزون', StockScreen(),
                       badge: '${AppData.lowStockCount}'),
                   _menu(context, '🛒', 'المبيعات', SalesScreen()),
