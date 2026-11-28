@@ -38,19 +38,33 @@ class _LockScreenState extends State<LockScreen> {
   Future<void> _tryFingerprint() async {
     try {
       final auth = LocalAuthentication();
-      if (!await auth.canCheckBiometrics) return;
+      final canCheck = await auth.canCheckBiometrics;
+      final isSupported = await auth.isDeviceSupported();
+      if (!canCheck || !isSupported) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(content: Text('مفيش بصمة متسجلة على الجهاز ده - استخدم الرقم السري')),
+        );
+        return;
+      }
       final ok = await auth.authenticate(
         localizedReason: 'افتح FAZLAKA PAY بالبصمة',
-        options: const AuthenticationOptions(biometricOnly: true),
+        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
       if (ok && mounted) _goHome();
-    } catch (_) {}
+    } catch (_) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('البصمة مش متاحة - استخدم الرقم السري')),
+      );
+    }
   }
 
   void _goHome() {
     Navigator.pushAndRemoveUntil(
       context,
-      MaterialPageRoute(builder: (_) => const DashboardScreen()),
+      // شيلنا const من هنا - ده كان سبب الخطأ
+      MaterialPageRoute(builder: (_) => DashboardScreen()),
       (_) => false,
     );
   }
@@ -124,8 +138,8 @@ class _LockScreenState extends State<LockScreen> {
       backgroundColor: const Color(0xFF0F3D3A),
       body: SafeArea(
         child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
           children: [
+            const SizedBox(height: 40),
             const Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold)),
             const SizedBox(height: 12),
             Text(msg, style: const TextStyle(color: Colors.white70)),
@@ -144,21 +158,27 @@ class _LockScreenState extends State<LockScreen> {
                 );
               }),
             ),
-            const SizedBox(height: 20),
+            const SizedBox(height: 10),
             Expanded(
               child: GridView.count(
                 crossAxisCount: 3,
+                mainAxisSpacing: 8,
+                crossAxisSpacing: 8,
+                padding: const EdgeInsets.all(24),
                 children: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'مسح', '0', 'حذف'].map((e) {
                   return InkWell(
                     onTap: () => _onKey(e == 'مسح' ? 'clear' : e == 'حذف' ? 'del' : e),
-                    child: Center(child: Text(e, style: const TextStyle(color: Colors.white, fontSize: 22))),
+                    child: Container(
+                      decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16)),
+                      child: Center(child: Text(e, style: const TextStyle(color: Colors.white, fontSize: 22))),
+                    ),
                   );
                 }).toList(),
               ),
             ),
             IconButton(icon: const Icon(Icons.fingerprint, color: Colors.white, size: 42), onPressed: _tryFingerprint),
             const Text('ادخل بالبصمة', style: TextStyle(color: Colors.white70)),
-            const SizedBox(height: 12),
+            const SizedBox(height: 16),
           ],
         ),
       ),
