@@ -1,16 +1,12 @@
 import 'package:flutter/material.dart';
-import 'security/lock_screen.dart';
+import 'data/app_data.dart';
+import 'dashboard/dashboard_screen.dart';
+import 'lock/lock_screen.dart';
 
-void main() => runApp(const FazlakaApp());
-
+void main() { runApp(const FazlakaApp()); }
 class FazlakaApp extends StatelessWidget {
   const FazlakaApp({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'FAZLAKA PAY',
-      home: LockScreen(),
-    );
+  @override Widget build(BuildContext context) {
+    return MaterialApp(title: 'FAZLAKA PAY', debugShowCheckedModeBanner: false, theme: ThemeData(primaryColor: const Color(0xFF0F3D3A), useMaterial3: true), home: const LockScreen());
   }
 }
