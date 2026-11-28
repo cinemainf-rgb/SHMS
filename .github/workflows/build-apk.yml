@@ -27,6 +27,19 @@ jobs:
           flutter create -t app temp_app --org com.fazlaka --project-name fazlaka_pay
           cp -r lib/* temp_app/lib/
           cp pubspec.yaml temp_app/pubspec.yaml
+          python3 -c "
+          import pathlib
+          p = pathlib.Path('temp_app/android/app/src/main/AndroidManifest.xml')
+          t = p.read_text()
+          if 'USE_BIOMETRIC' not in t:
+              t = t.replace('<manifest', '<manifest xmlns:tools=\"http://schemas.android.com/tools\"', 1)
+              # حط الإذن قبل أول <application
+              t = t.replace('<application', '    <uses-permission android:name=\"android.permission.USE_BIOMETRIC\" />\n    <uses-permission android:name=\"android.permission.USE_FINGERPRINT\" />\n    <application', 1)
+              p.write_text(t)
+              print('BIOMETRIC PERMISSION ADDED')
+          else:
+              print('ALREADY HAS PERMISSION')
+          "
           cd temp_app
           flutter pub get
           flutter build apk --release
