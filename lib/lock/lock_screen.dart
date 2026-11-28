@@ -219,8 +219,8 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
       body: Stack(
         children: [
           Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF123F3B), Color(0xFF0A2A27), Color(0xFF051312)]))),
-          Positioned(top: -40, right: -40, child: Container(width: 180, height: 180, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [gold.withValues(alpha: 0.22), Colors.transparent])))),
-          Positioned(bottom: 140, left: -70, child: Container(width: 240, height: 240, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [deepGreen.withValues(alpha: 0.5), Colors.transparent])))),
+          Positioned(top: -40, right: -40, child: Container(width: 180, height: 180, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [gold.withOpacity(0.22), Colors.transparent])))),
+          Positioned(bottom: 140, left: -70, child: Container(width: 240, height: 240, decoration: BoxDecoration(shape: BoxShape.circle, gradient: RadialGradient(colors: [deepGreen.withOpacity(0.5), Colors.transparent])))),
           SafeArea(
             child: FadeTransition(
               opacity: _fade,
@@ -238,11 +238,11 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              Text('${now.day}', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
-                              Text('  •  ', style: TextStyle(color: gold.withValues(alpha: 0.8), fontSize: 13)),
-                              Text(['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][now.month - 1], style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
-                              Text('  •  ', style: TextStyle(color: gold.withValues(alpha: 0.8), fontSize: 13)),
-                              Text('${now.year}', style: TextStyle(color: Colors.white.withValues(alpha: 0.6), fontSize: 13)),
+                              Text('${now.day}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                              Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
+                              Text(['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][now.month - 1], style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                              Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
+                              Text('${now.year}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
                             ],
                           ),
                         ),
@@ -251,11 +251,11 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-                    decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withValues(alpha: 0.12), Colors.white.withValues(alpha: 0.04)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withValues(alpha: 0.35)), boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.3), blurRadius: 24, offset: const Offset(0, 10))]),
+                    decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withOpacity(0.12), Colors.white.withOpacity(0.04)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withOpacity(0.35)), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 10))]),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]), borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: gold.withValues(alpha: 0.5), blurRadius: 18, offset: const Offset(0, 5))]), child: const Center(child: Text('F', style: TextStyle(color: Color(0xFF0F3D3A), fontSize: 28, fontWeight: FontWeight.w900)))),
+                        Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]), borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: gold.withOpacity(0.5), blurRadius: 18, offset: const Offset(0, 5))]), child: const Center(child: Text('F', style: TextStyle(color: Color(0xFF0F3D3A), fontSize: 28, fontWeight: FontWeight.w900)))),
                         const SizedBox(width: 14),
                         const Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
                       ],
@@ -266,16 +266,15 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                       AnimatedBuilder(
                         animation: _shake,
                         builder: (_, child) => Transform.translate(offset: Offset(_wrong ? _shakeSeq.evaluate(_shake) : 0, 0), child: child),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(4, (i) => AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.symmetric(horizontal: 10), width: i < pin.length ? 16 : 12, height: i < pin.length ? 16 : 12, decoration: BoxDecoration(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.transparent), shape: BoxShape.circle, border: Border.all(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.white38), width: 1.4), boxShadow: i < pin.length ? [BoxShadow(color: gold.withValues(alpha: 0.4), blurRadius: 10)] : null)))),
+                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(4, (i) => AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.symmetric(horizontal: 10), width: i < pin.length ? 16 : 12, height: i < pin.length ? 16 : 12, decoration: BoxDecoration(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.transparent), shape: BoxShape.circle, border: Border.all(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.white38), width: 1.4), boxShadow: i < pin.length ? [BoxShadow(color: gold.withOpacity(0.4), blurRadius: 10)] : null)))),
                       ),
                       if (_isLocked)
-                        Padding(padding: const EdgeInsets.only(top: 10), child: Text('الرقم مقفول $_lockLeft ثانية • جرّب البصمة', style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12)))
+                        Padding(padding: const EdgeInsets.only(top: 10), child: Text('الرقم مقفول $_lockLeft ثانية • جرّب البصمة', style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12)))
                       else if (_bioMsg != null)
-                        Padding(padding: const EdgeInsets.only(top: 10), child: Text(_bioMsg!, style: TextStyle(color: Colors.white.withValues(alpha: 0.65), fontSize: 12)))
+                        Padding(padding: const EdgeInsets.only(top: 10), child: Text(_bioMsg!, style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12)))
                       else
                         const SizedBox(height: 22),
                       const SizedBox(height: 6),
-                      // 1-9 باهتين وقت القفل
                       IgnorePointer(
                         ignoring: _isLocked,
                         child: Opacity(
@@ -290,9 +289,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                         ),
                       ),
                       Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        // البصمة بس هي اللي منورة - بره الـ Opacity
                         _fingerButton(keySize),
-                        // 0 و backspace في Opacity منفصل + IgnorePointer - باهتين وميطلعش ripple
                         IgnorePointer(
                           ignoring: _isLocked,
                           child: Opacity(
@@ -301,39 +298,4 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _keyButton(label: '0', sub: '+', size: keySize, onTap: () => _onKey('0')),
-                                _keyButton(icon: Icons.backspace_outlined, size: keySize, onTap: () => _onKey('back')),
-                              ],
-                            ),
-                          ),
-                        ),
-                      ]),
-                    ],
-                  ),
-                  Container(width: 110, height: 3.5, decoration: BoxDecoration(color: gold.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(10))),
-                ],
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-
-  Widget _row(List<_KeyData> keys, double size) => Row(mainAxisAlignment: MainAxisAlignment.center, children: keys.map((k) => _keyButton(label: k.label, sub: k.sub, size: size, onTap: () => _onKey(k.label))).toList());
-
-  Widget _keyButton({String? label, String? sub, IconData? icon, required double size, required VoidCallback onTap}) {
-    return Semantics(
-      label: label != null ? 'زر $label' : 'مسح',
-      child: Container(width: size, height: size, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withValues(alpha: 0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withValues(alpha: 0.3), onTap: onTap, child: Center(child: label != null ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)), if (sub != null && sub.isNotEmpty) Text(sub, style: TextStyle(color: Colors.white.withValues(alpha: 0.5), fontSize: 9, letterSpacing: 2, height: 1.4))]) : Icon(icon, color: Colors.white, size: 26))))),
-    );
-  }
-
-  Widget _fingerButton(double size) {
-    return Semantics(label: 'فتح بالبصمة', child: Container(width: size, height: size, margin: const EdgeInsets.all(4), child: Material(color: gold.withValues(alpha: 0.18), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), onTap: _bio, child: AnimatedBuilder(animation: _pulse, builder: (_, __) => Icon(Icons.fingerprint, color: goldLight, size: 30 + _pulse.value * 2))))));
-  }
-}
-
-class _KeyData {
-  final String label; final String sub;
-  _KeyData(this.label, this.sub);
-}
+                                _keyButton(icon: Icons.backspace_outlined,
