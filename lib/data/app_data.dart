@@ -61,6 +61,29 @@ class AppData {
   static double get totalAssets => cash + walletsBalance + 11300;
   static int get dueDebtsCount => debtsList.length;
 
+  // --- دي اللي كانت ناقصة وبتوقع البناء ---
+  static double get todaySales {
+    double s = 0;
+    for (var o in operations) if (o.amount > 0) s += o.amount;
+    return s;
+  }
+
+  static double get todayExpenses {
+    double s = 0;
+    for (var o in operations) if (o.amount < 0) s += -o.amount;
+    return s;
+  }
+
+  static double get totalDebts {
+    double s = 0;
+    for (var d in debtsList) s += d.amount;
+    return s;
+  }
+
+  static double get totalExpenses => todayExpenses;
+  static double get totalProfit => todaySales - todayExpenses;
+  static double get totalSales => todaySales;
+
   static Future<void> load() async {
     final p = await SharedPreferences.getInstance();
     cash = p.getDouble('cash') ?? 8500;
@@ -97,7 +120,6 @@ class AppData {
     await p.setString('operations', jsonEncode(operations.map((e) => e.toJson()).toList()));
   }
 
-  // --- كل الدوال القديمة اللي الشاشات بتستخدمها ---
   static Future<void> addOperation(String title, double amount) async {
     operations.insert(0, Operation(title: title, amount: amount, time: 'الآن'));
     await save();
