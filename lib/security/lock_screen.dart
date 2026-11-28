@@ -39,20 +39,15 @@ class _LockScreenState extends State<LockScreen> {
     try {
       final auth = LocalAuthentication();
       final ok = await auth.authenticate(
-        localizedReason: 'افتح FAZLAKA PAY',
+        localizedReason: ' ',
         options: const AuthenticationOptions(
           biometricOnly: false,
           stickyAuth: true,
-          useErrorDialogs: true,
+          useErrorDialogs: false,
         ),
       );
       if (ok && mounted) _goHome();
-    } catch (e) {
-      if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('مشكلة في البصمة: $e - استخدم الرقم السري')),
-      );
-    }
+    } catch (_) {}
   }
 
   void _goHome() {
@@ -136,10 +131,7 @@ class _LockScreenState extends State<LockScreen> {
             const SizedBox(height: 40),
             const Text(
               'FAZLAKA PAY',
-              style: TextStyle(
-                  color: Colors.white,
-                  fontSize: 28,
-                  fontWeight: FontWeight.bold),
+              style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.bold),
             ),
             const SizedBox(height: 12),
             Text(msg, style: const TextStyle(color: Colors.white70)),
@@ -165,35 +157,19 @@ class _LockScreenState extends State<LockScreen> {
                 mainAxisSpacing: 8,
                 crossAxisSpacing: 8,
                 padding: const EdgeInsets.all(24),
-                children: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'مسح', '0', 'حذف']
-                    .map((e) {
+                children: ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'مسح', '0', 'حذف'].map((e) {
                   return InkWell(
-                    onTap: () => _onKey(
-                        e == 'مسح' ? 'clear' : e == 'حذف' ? 'del' : e),
+                    onTap: () => _onKey(e == 'مسح' ? 'clear' : e == 'حذف' ? 'del' : e),
                     child: Container(
-                      decoration: BoxDecoration(
-                        color: Colors.white10,
-                        borderRadius: BorderRadius.circular(16),
-                      ),
-                      child: Center(
-                        child: Text(
-                          e,
-                          style: const TextStyle(
-                              color: Colors.white, fontSize: 22),
-                        ),
-                      ),
+                      decoration: BoxDecoration(color: Colors.white10, borderRadius: BorderRadius.circular(16)),
+                      child: Center(child: Text(e, style: const TextStyle(color: Colors.white, fontSize: 22))),
                     ),
                   );
                 }).toList(),
               ),
             ),
-            IconButton(
-              icon: const Icon(Icons.fingerprint,
-                  color: Colors.white, size: 42),
-              onPressed: _tryFingerprint,
-            ),
-            const Text('ادخل بالبصمة',
-                style: TextStyle(color: Colors.white70)),
+            IconButton(icon: const Icon(Icons.fingerprint, color: Colors.white, size: 42), onPressed: _tryFingerprint),
+            const Text('ادخل بالبصمة', style: TextStyle(color: Colors.white70)),
             const SizedBox(height: 16),
           ],
         ),
