@@ -3,6 +3,7 @@ import '../data/app_data.dart';
 import '../stock/stock_screen.dart';
 import '../sales/sales_screen.dart';
 import '../debts/debts_screen.dart';
+import '../more/more_screen.dart';
 
 class TempScreen extends StatelessWidget {
   final String title;
@@ -199,7 +200,7 @@ class _DashboardScreenState extends State<DashboardScreen> {
                   _menu(context, '🔧', 'الصيانة', TempScreen('الصيانة'),
                       badge: '${AppData.maintenanceCount}'),
                   _menu(context, '📊', 'التقارير', TempScreen('التقارير')),
-                  _menu(context, '⋯', 'المزيد', TempScreen('المزيد')),
+                  _menu(context, '⋯', 'المزيد', MoreScreen()),
                 ],
               ),
               const SizedBox(height: 16),
