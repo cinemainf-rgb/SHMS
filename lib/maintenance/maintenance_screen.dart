@@ -1,46 +1,10 @@
 import 'package:flutter/material.dart';
-
-class MaintenanceScreen extends StatelessWidget {
-  const MaintenanceScreen({super.key});
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: const Color(0xFFE8F5F2),
-      appBar: AppBar(
-        title: const Text('الصيانة'),
-        backgroundColor: const Color(0xFF0F3D3A),
-        foregroundColor: Colors.white,
-      ),
-      body: ListView(
-        padding: const EdgeInsets.all(16),
-        children: [
-          _item('🔧', 'تصليح مكنة مصاري', 'في الانتظار', Colors.orange, '23/11'),
-          _item('📱', 'تغيير شاشة موبايل', 'تم', Colors.green, '22/11'),
-          _item('🖨️', 'صيانة طابعة', 'في الانتظار', Colors.orange, '21/11'),
-        ],
-      ),
-    );
+import '../data/app_data.dart';
+class MaintenanceScreen extends StatefulWidget { const MaintenanceScreen({super.key}); @override State<MaintenanceScreen> createState() => _MaintenanceScreenState(); }
+class _MaintenanceScreenState extends State<MaintenanceScreen> {
+  @override Widget build(BuildContext context) {
+    return Scaffold(appBar: AppBar(title: const Text('الصيانة'), backgroundColor: const Color(0xFF0F3D3A), foregroundColor: Colors.white), backgroundColor: const Color(0xFFE8F5F2), floatingActionButton: FloatingActionButton(backgroundColor: const Color(0xFF0F3D3A), onPressed: _add, child: const Icon(Icons.add, color: Colors.white)), body: ListView(children: AppData.maintenances.map((m) => Container(margin: const EdgeInsets.all(12), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('${m.device} - ${m.owner}', style: const TextStyle(fontWeight: FontWeight.bold)), Text(m.problem), Text('التكلفة ${m.cost.toInt()} - مدفوع ${m.paid.toInt()} - متبقي ${m.remaining.toInt()} - ${m.status}'), if (m.remaining > 0) ElevatedButton(onPressed: () => _pay(m), child: const Text('سداد'))]))).toList()));
   }
-
-  Widget _item(String emoji, String title, String status, Color c, String date) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 8),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)),
-      child: Row(
-        children: [
-          Text(emoji, style: const TextStyle(fontSize: 24)),
-          const SizedBox(width: 12),
-          Expanded(child: Text(title, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16))),
-          Text(date, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-          const SizedBox(width: 8),
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-            decoration: BoxDecoration(color: c.withOpacity(0.15), borderRadius: BorderRadius.circular(20)),
-            child: Text(status, style: TextStyle(color: c, fontWeight: FontWeight.bold)),
-          ),
-        ],
-      ),
-    );
-  }
+  void _add() { final d = TextEditingController(); final o = TextEditingController(); final p = TextEditingController(); final c = TextEditingController(); showDialog(context: context, builder: (_) => AlertDialog(title: const Text('صيانة جديدة'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: d, decoration: const InputDecoration(labelText: 'الجهاز')), TextField(controller: o, decoration: const InputDecoration(labelText: 'صاحبه')), TextField(controller: p, decoration: const InputDecoration(labelText: 'المشكلة')), TextField(controller: c, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'التكلفة'))]), actions: [ElevatedButton(onPressed: () async { await AppData.addMaintenance(d.text, o.text, p.text, double.tryParse(c.text) ?? 0); Navigator.pop(context); setState((){}); }, child: const Text('حفظ'))])); }
+  void _pay(MaintenanceItem m) { final a = TextEditingController(); String payTo = 'CASH'; showDialog(context: context, builder: (_) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(title: const Text('سداد صيانة'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: a, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), DropdownButton<String>(value: payTo, isExpanded: true, items: [const DropdownMenuItem(value: 'CASH', child: Text('الكاش')), ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text('${w.type} ${w.phone}')))], onChanged: (v)=>setD(()=>payTo=v!))]), actions: [ElevatedButton(onPressed: () async { await AppData.payMaintenance(m.id, double.tryParse(a.text) ?? 0, payTo); Navigator.pop(context); setState((){}); }, child: const Text('سداد'))]))); }
 }
