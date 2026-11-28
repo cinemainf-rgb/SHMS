@@ -1,6 +1,4 @@
 import 'package:flutter/material.dart';
-import 'data/app_data.dart';
-import 'dashboard/dashboard_screen.dart';
 import 'lock/lock_screen.dart';
 
 void main() { runApp(const FazlakaApp()); }
