@@ -5,7 +5,6 @@ class Operation {
   final String title;
   final double amount;
   final String time;
-  // date نفس time، عشان الكود القديم اللي بيستخدم op.date يفضل شغال
   String get date => time;
   Operation({required this.title, required this.amount, required this.time});
   Map<String, dynamic> toJson() => {'title': title, 'amount': amount, 'time': time, 'date': time};
@@ -96,6 +95,22 @@ class AppData {
     await p.setString('wallets', jsonEncode(wallets.map((e) => e.toJson()).toList()));
     await p.setString('debts', jsonEncode(debtsList.map((e) => e.toJson()).toList()));
     await p.setString('operations', jsonEncode(operations.map((e) => e.toJson()).toList()));
+  }
+
+  // --- كل الدوال القديمة اللي الشاشات بتستخدمها ---
+  static Future<void> addOperation(String title, double amount) async {
+    operations.insert(0, Operation(title: title, amount: amount, time: 'الآن'));
+    await save();
+  }
+
+  static Future<void> addDebt(String name, double amount, String date) async {
+    debtsList.add(DebtItem(name: name, amount: amount, date: date));
+    await save();
+  }
+
+  static Future<void> deleteDebt(int index) async {
+    if (index >= 0 && index < debtsList.length) debtsList.removeAt(index);
+    await save();
   }
 
   static Future<void> addWallet(String name, double balance) async {
