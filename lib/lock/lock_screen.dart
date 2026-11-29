@@ -256,6 +256,8 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
     return 'ليلة سعيدة';
   }
 
+  String get _weekDay => ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'][_now.weekday - 1];
+
   @override
   Widget build(BuildContext context) {
     final bool isLocked = _lockSecondsLeft > 0;
@@ -280,6 +282,8 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                       Text(_time, style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w200, letterSpacing: 1, height: 1)),
                       const SizedBox(height: 6),
                       Directionality(textDirection: TextDirection.ltr, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        Text(_weekDay, style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                        Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
                         Text('${_now.day}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
                         Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
                         Text(['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][_now.month - 1], style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
@@ -305,10 +309,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                     _isLoadingData
                       ? const CircularProgressIndicator(color: gold)
                       : Column(children: [
-                          if (_isSettingPin) ...[
-                            const Text("مرحباً بك في Fazlaka Pay", style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 4),
-                          ],
                           AnimatedBuilder(
                             animation: _shakeAnim,
                             builder: (context, child) {
@@ -334,11 +334,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                           ),
                         ]),
                     if (_isLoading)
-                      Column(children: [
-                        Container(width: 74, height: 74, decoration: const BoxDecoration(shape: BoxShape.circle, color: gold), child: const Icon(Icons.check, color: deepGreen, size: 40)),
-                        const SizedBox(height: 10),
-                        const Text("جاري فتح البرنامج...", style: TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w700)),
-                      ])
+                      Container(width: 74, height: 74, decoration: const BoxDecoration(shape: BoxShape.circle, color: gold), child: const Icon(Icons.check, color: deepGreen, size: 40))
                     else
                       const Text("FAZLAKA PAY v1.0.0", style: TextStyle(color: Colors.white38, fontSize: 11)),
                   ],
@@ -383,7 +379,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
 
   Widget _row(List<_KeyData> keys) => Row(mainAxisAlignment: MainAxisAlignment.center, children: keys.map((k) => _keyButton(label: k.label, sub: k.sub, onTap: () => _onKey(k.label))).toList());
   Widget _keyButton({String? label, String? sub, IconData? icon, required VoidCallback onTap}) {
-    return Container(width: 82, height: 82, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withOpacity(0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.3), onTap: onTap, child: Center(child: label != null ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)), if (sub != null && sub.isNotEmpty) Text(sub, style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 9, letterSpacing: 2, height: 1.4))]) : Icon(icon, color: Colors.white, size: 26)))));
+    return Container(width: 82, height: 82, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withOpacity(0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.3), onTap: onTap, child: Center(child: label != null ? Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)) : Icon(icon, color: Colors.white, size: 26)))));
   }
 }
 
