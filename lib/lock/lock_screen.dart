@@ -96,7 +96,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
     final lockedUntil = prefs.getInt('fz_locked_until') ?? 0;
     final nowMs = DateTime.now().millisecondsSinceEpoch;
     
-    // Migrating old plain text PIN to hash
     if (saved != null && saved.isNotEmpty && saved.length != 64) {
       final h = _hashPin(saved);
       await prefs.setString('fz_pin', h);
@@ -161,6 +160,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
     }
   }
 
+  // دي الدالة اللي بتشتغل لما يدوس على زرار "نسيت الرقم السري"
   Future<void> _forgotPin() async {
     if (_isLoading || _isLoadingData || _isSettingPin) return;
     try {
@@ -406,7 +406,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                             ),
                           ),
                           
-                          // الصف الأخير: مسح - زيرو - بصمة (مثبتين بـ LTR عشان الترتيب ميتقلبش)
+                          // الصف الأخير: مسح - زيرو - بصمة
                           Directionality(
                             textDirection: TextDirection.ltr,
                             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
@@ -428,7 +428,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                             ]),
                           ),
 
-                          // 💡 زرار نسيت الرقم السري
+                          // زرار نسيت الرقم السري
                           const SizedBox(height: 8),
                           if (!_isSettingPin && !_isLoadingData)
                             TextButton(
@@ -443,7 +443,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                               ),
                             )
                           else
-                            const SizedBox(height: 36), // مساحة فارغة بتعادل الزرار عشان الشاشة متهزش
+                            const SizedBox(height: 36), 
                         ]),
                     
                     // اللودينج أو نسخة التطبيق
@@ -480,8 +480,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
         child: InkWell(
           customBorder: const CircleBorder(),
           splashColor: gold.withOpacity(0.3),
-          onTap: _bio,
-          onLongPress: _forgotPin,
+          onTap: _bio, // شيلنا الـ onLongPress
           child: AnimatedBuilder(
             animation: _pulse,
             builder: (context, child) {
