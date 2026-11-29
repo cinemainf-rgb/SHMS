@@ -3,38 +3,51 @@ on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      
       - uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '17'
+          
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.24.5'
           channel: 'stable'
-      - name: Create app
-        run: flutter create --org com.fazlaka.pay --project-name fazlaka_pay fazlaka_pay
-      - name: Copy code
+          
+      - name: Create app and Copy code
         run: |
+          # 1. إنشاء مشروع فلاتر جديد عشان السيرفر يعمل فولدر android
+          flutter create --org com.fazlaka.pay --project-name fazlaka_pay fazlaka_pay
+          
+          # 2. نسخ الكود بتاعك
           cp -r lib/* fazlaka_pay/lib/
           cp pubspec.yaml fazlaka_pay/pubspec.yaml
+          
+          # 3. تغيير اسم التطبيق
           sed -i 's/android:label="[^"]*"/android:label="Fazlaka pay"/' fazlaka_pay/android/app/src/main/AndroidManifest.xml
-      - name: Fix fingerprint
+
+      - name: Fix fingerprint & Permissions
         run: |
-          MAIN="fazlaka_pay/android/app/src/main/kotlin/com/fazlaka/pay/MainActivity.kt"
-          printf 'package com.fazlaka.pay\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
-          echo "=== MainActivity ==="
-          cat "$MAIN"
-          grep -q "FlutterFragmentActivity" "$MAIN" || (echo "FIX FAILED" && exit 1)
+          # 1. إصلاح MainActivity بالمسار الصح (عشان البصمة)
+          MAIN="fazlaka_pay/android/app/src/main/kotlin/com/fazlaka/pay/fazlaka_pay/MainActivity.kt"
+          printf 'package com.fazlaka.pay.fazlaka_pay\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
+          
+          # 2. إضافة صلاحيات البصمة في AndroidManifest أوتوماتيك
+          MANIFEST="fazlaka_pay/android/app/src/main/AndroidManifest.xml"
+          sed -i '/<application/i \    <uses-permission android:name="android.permission.USE_BIOMETRIC"/>\n    <uses-permission android:name="android.permission.USE_FINGERPRINT"/>' "$MANIFEST"
+
       - name: Build APK
         run: |
           cd fazlaka_pay
-          flutter pub add local_auth:2.3.0 shared_preferences crypto
+          flutter pub get
           flutter build apk --release
+          
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
