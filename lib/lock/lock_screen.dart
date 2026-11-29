@@ -142,8 +142,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
     });
   }
 
-  // التعديل 1: البصمة شغالة وقت القفل + وقت الهزة - شلنا || _wrong و || _isLocked
-  // التعديل 2: لو فشلت فيه feedback مش سكوت
   Future<void> _bio() async {
     if (_navigating) return;
     try {
@@ -227,7 +225,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
   }
 
   static const Color gold = Color(0xFFC9A86A);
-  static const Color goldLight = Color(0xFFE8C87E);
   static const Color deepGreen = Color(0xFF0F3D3A);
 
   @override
@@ -248,15 +245,17 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                 children: [
                   ValueListenableBuilder<DateTime>(
                     valueListenable: _timeNotifier,
-                    builder: (_, now, __) => Column(
-                      children: [
-                        Text(_greeting(now), style: const TextStyle(color: gold, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1)),
-                        const SizedBox(height: 6),
-                        Text(_timeText(now), style: const TextStyle(color: Colors.white, fontSize: 58, fontWeight: FontWeight.w200, height: 1)),
-                        const SizedBox(height: 6),
-                        Text('${now.day} • ${now.year} • ${['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][now.month - 1]}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
-                      ],
-                    ),
+                    builder: (_, now, __) {
+                      return Column(
+                        children: [
+                          Text(_greeting(now), style: const TextStyle(color: gold, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1)),
+                          const SizedBox(height: 6),
+                          Text(_timeText(now), style: const TextStyle(color: Colors.white, fontSize: 58, fontWeight: FontWeight.w200, height: 1)),
+                          const SizedBox(height: 6),
+                          Text('${now.day} - ${now.year}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
+                        ],
+                      );
+                    },
                   ),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
@@ -266,59 +265,106 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                       children: [
                         Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [Color(0xFF2DD4BF), Color(0xFF0F766E)]), borderRadius: BorderRadius.circular(15)), child: const Center(child: Text('F', style: TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900)))),
                         const SizedBox(width: 14),
-                        const Column(children: [Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)), SizedBox(height: 4), Text('— إدارة المحل —', style: TextStyle(color: Color(0xFF5EEAD4), fontSize: 12, fontWeight: FontWeight.w700))]),
+                        const Column(
+                          children: [
+                            Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
+                            SizedBox(height: 4),
+                            Text('— إدارة المحل —', style: TextStyle(color: Color(0xFF5EEAD4), fontSize: 12, fontWeight: FontWeight.w700)),
+                          ],
+                        ),
                       ],
                     ),
                   ),
-                  // النقط + رسالة القفل الصغيرة
                   Column(
                     children: [
                       AnimatedBuilder(
                         animation: _shake,
-                        builder: (_, child) => Transform.translate(offset: Offset(_wrong ? _shakeSeq.evaluate(_shake) : 0, 0), child: child),
-                        child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(4, (i) => AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.symmetric(horizontal: 10), width: 12, height: 12, decoration: BoxDecoration(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.transparent), shape: BoxShape.circle, border: Border.all(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.white38), width: 1.4))))),
+                        builder: (_, child) {
+                          return Transform.translate(
+                            offset: Offset(_wrong ? _shakeSeq.evaluate(_shake) : 0, 0),
+                            child: child,
+                          );
+                        },
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: List.generate(4, (i) {
+                            return AnimatedContainer(
+                              duration: const Duration(milliseconds: 180),
+                              margin: const EdgeInsets.symmetric(horizontal: 10),
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(
+                                color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.transparent),
+                                shape: BoxShape.circle,
+                                border: Border.all(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.white38), width: 1.4),
+                              ),
+                            );
+                          }),
+                        ),
                       ),
-                      // التعديل 3: رسالة صغيرة وقت القفل بس، مش SnackBar
                       if (_isLocked)
-                        Padding(padding: const EdgeInsets.only(top: 8), child: Text('الرقم مقفول $_lockLeft ثانية • جرّب البصمة', style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12)))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text('الرقم مقفول $_lockLeft ثانية - جرّب البصمة', style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12)),
+                        )
                       else if (_bioMsg != null)
-                        Padding(padding: const EdgeInsets.only(top: 8), child: Text(_bioMsg!, style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12)))
+                        Padding(
+                          padding: const EdgeInsets.only(top: 8),
+                          child: Text(_bioMsg!, style: TextStyle(color: Colors.white.withOpacity(0.65), fontSize: 12)),
+                        )
                       else
                         const SizedBox(height: 20),
                     ],
                   ),
-                  // التعديل 4: اللوحة كلها باهتة + IgnorePointer - 1-9 + 0 + backspace
                   IgnorePointer(
                     ignoring: _isLocked,
                     child: Opacity(
                       opacity: _isLocked ? 0.4 : 1.0,
                       child: Column(
                         children: [
-                          _row([_KeyData('1',''), _KeyData('2','ABC'), _KeyData('3','DEF')], keySize),
-                          _row([_KeyData('4','GHI'), _KeyData('5','JKL'), _KeyData('6','MNO')], keySize),
-                          _row([_KeyData('7','PQRS'), _KeyData('8','TUV'), _KeyData('9','WXYZ')], keySize),
-                          Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                            _keyButton(icon: Icons.backspace_outlined, size: keySize, onTap: () => _onKey('back')),
-                            _keyButton(label: '0', sub: '+', size: keySize, onTap: () => _onKey('0')),
-                            SizedBox(width: keySize + 8),
-                          ]),
+                          _row([_KeyData('1', ''), _KeyData('2', 'ABC'), _KeyData('3', 'DEF')], keySize),
+                          _row([_KeyData('4', 'GHI'), _KeyData('5', 'JKL'), _KeyData('6', 'MNO')], keySize),
+                          _row([_KeyData('7', 'PQRS'), _KeyData('8', 'TUV'), _KeyData('9', 'WXYZ')], keySize),
+                          Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _keyButton(icon: Icons.backspace_outlined, size: keySize, onTap: () => _onKey('back')),
+                              _keyButton(label: '0', sub: '+', size: keySize, onTap: () => _onKey('0')),
+                              SizedBox(width: keySize + 8),
+                            ],
+                          ),
                         ],
                       ),
                     ),
                   ),
-                  // البصمة تحت اللوحة لوحدها - بره الـ Opacity - منورة على طول
                   Column(
                     children: [
-                      Semantics(
-                        label: 'فتح بالبصمة',
-                        child: Container(
-                          width: 88, height: 88,
-                          decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: const Color(0xFF5EEAD4).withOpacity(0.6), width: 1.2), color: Colors.white.withOpacity(0.06)),
-                          child: Material(color: Colors.transparent, shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), onTap: _bio, child: AnimatedBuilder(animation: _pulse, builder: (_, __) => Icon(Icons.fingerprint, color: Colors.white, size: 36 + _pulse.value * 2)))),
+                      Container(
+                        width: 88,
+                        height: 88,
+                        decoration: BoxDecoration(
+                          shape: BoxShape.circle,
+                          border: Border.all(color: const Color(0xFF5EEAD4).withOpacity(0.6), width: 1.2),
+                          color: Colors.white.withOpacity(0.06),
+                        ),
+                        child: Material(
+                          color: Colors.transparent,
+                          shape: const CircleBorder(),
+                          clipBehavior: Clip.antiAlias,
+                          child: InkWell(
+                            customBorder: const CircleBorder(),
+                            onTap: _bio,
+                            child: AnimatedBuilder(
+                              animation: _pulse,
+                              builder: (_, __) {
+                                return Icon(Icons.fingerprint, color: Colors.white, size: 36 + _pulse.value * 2);
+                              },
+                            ),
+                          ),
                         ),
                       ),
                       const SizedBox(height: 10),
-                      Text('المس للفتح بالبصمة  •  أو اكتب الرقم', style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 12)),
+                      Text('المس للفتح بالبصمة  -  أو اكتب الرقم', style: TextStyle(color: Colors.white.withOpacity(0.45), fontSize: 12)),
                     ],
                   ),
                   Container(width: 110, height: 3.5, decoration: BoxDecoration(color: gold.withOpacity(0.4), borderRadius: BorderRadius.circular(10))),
@@ -331,15 +377,52 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
     );
   }
 
-  Widget _row(List<_KeyData> keys, double size) => Row(mainAxisAlignment: MainAxisAlignment.center, children: keys.map((k) => _keyButton(label: k.label, sub: k.sub, size: size, onTap: () => _onKey(k.label))).toList());
+  Widget _row(List<_KeyData> keys, double size) {
+    return Row(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: keys.map((k) {
+        return _keyButton(label: k.label, sub: k.sub, size: size, onTap: () => _onKey(k.label));
+      }).toList(),
+    );
+  }
 
+  // دي اللي كانت بايظة - بقيت بسيطة من غير ternary
   Widget _keyButton({String? label, String? sub, IconData? icon, required double size, required VoidCallback onTap}) {
-    return Container(width: size, height: size, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withOpacity(0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.3), onTap: onTap, child: Center(child: label != null ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)), if (sub != null && sub.isNotEmpty) Text(sub, style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 9, letterSpacing: 2, height: 1.4))]) : Icon(icon, color: Colors.white, size: 26))))));
+    Widget inner;
+    if (label != null) {
+      inner = Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)),
+          if (sub != null && sub.isNotEmpty)
+            Text(sub, style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 9, letterSpacing: 2, height: 1.4)),
+        ],
+      );
+    } else {
+      inner = Icon(icon, color: Colors.white, size: 26);
+    }
+    return Container(
+      width: size,
+      height: size,
+      margin: const EdgeInsets.all(4),
+      child: Material(
+        color: Colors.white.withOpacity(0.10),
+        shape: const CircleBorder(),
+        clipBehavior: Clip.antiAlias,
+        child: InkWell(
+          customBorder: const CircleBorder(),
+          splashColor: gold.withOpacity(0.3),
+          onTap: onTap,
+          child: Center(child: inner),
+        ),
+      ),
+    );
   }
 }
 
 class _KeyData {
-  final String label; final String sub;
+  final String label;
+  final String sub;
   _KeyData(this.label, this.sub);
 }
 
@@ -347,6 +430,9 @@ class DashboardScreen extends StatelessWidget {
   const DashboardScreen({super.key});
   @override
   Widget build(BuildContext context) {
-    return const Scaffold(backgroundColor: Color(0xFF0F3D3A), body: Center(child: Text('FAZLAKA PAY - Dashboard', style: TextStyle(color: Colors.white, fontSize: 18))));
+    return const Scaffold(
+      backgroundColor: Color(0xFF0F3D3A),
+      body: Center(child: Text('FAZLAKA PAY - Dashboard', style: TextStyle(color: Colors.white, fontSize: 18))),
+    );
   }
 }
