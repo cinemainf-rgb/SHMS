@@ -118,23 +118,29 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
   }
 
   Future<void> _bio() async {
-    if (_isLoading || _isSettingPin || _isLoadingData) return;
+    if (_isSettingPin || _isLoadingData) return;
+    setState(() => _message = "جاري فتح البصمة...");
     try {
       final auth = LocalAuthentication();
       final canCheck = await auth.canCheckBiometrics;
-      if (!canCheck) {
+      final supported = await auth.isDeviceSupported();
+      if (!canCheck || !supported) {
         if (mounted) setState(() => _message = "البصمة غير مفعلة على الجهاز");
         return;
       }
       final ok = await auth.authenticate(
         localizedReason: "افتح ببصمتك",
-        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
+        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true, useErrorDialogs: true),
       );
       if (ok && mounted) {
-        _clearLockout();
+        await _clearLockout();
         _showSuccessThenGo();
+      } else {
+        if (mounted) setState(() => _message = "البصمة اترفضت - حاول تاني");
       }
-    } catch (_) {}
+    } catch (e) {
+      if (mounted) setState(() => _message = "مشكلة في البصمة: $e");
+    }
   }
 
   void _showSuccessThenGo() {
