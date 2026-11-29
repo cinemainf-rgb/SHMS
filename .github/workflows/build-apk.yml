@@ -1,38 +1,56 @@
-name: Build APK
+name: Build Fazlaka Pay APK
+
 on:
   push:
     branches: [ main ]
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with:
-          distribution: 'temurin'
-          java-version: '17'
+
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.0'
-      - name: Create app
-        run: flutter create --org com.fazlaka.pay --project-name fazlaka_pay fazlaka_pay
-      - name: Copy code
+          flutter-version: '3.24.5'
+          channel: 'stable'
+
+      - name: Create project
         run: |
-          cp -r lib/* fazlaka_pay/lib/
+          flutter create fazlaka_pay --org com.fazlaka --project-name fazlaka_pay --platforms android
+          cp -r lib/* fazlaka_pay/lib/ 2>/dev/null || true
           cp pubspec.yaml fazlaka_pay/pubspec.yaml
-          sed -i 's/android:label="[^"]*"/android:label="Fazlaka pay"/' fazlaka_pay/android/app/src/main/AndroidManifest.xml
-      - name: Fix fingerprint
+          cp -r assets fazlaka_pay/assets 2>/dev/null || true
+
+      - name: Fix fingerprint - MUST run AFTER flutter create
         run: |
-          MAIN="fazlaka_pay/android/app/src/main/kotlin/com/fazlaka/pay/MainActivity.kt"
-          printf 'package com.fazlaka.pay\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
-      - name: Build APK
+          FILE=$(find fazlaka_pay/android -name "MainActivity.kt" | head -n 1)
+          echo "Fixing: $FILE"
+          cat "$FILE"
+          sed -i 's/import io.flutter.embedding.android.FlutterActivity/import io.flutter.embedding.android.FlutterFragmentActivity/' "$FILE"
+          sed -i 's/: FlutterActivity()/: FlutterFragmentActivity()/' "$FILE"
+          sed -i 's/class MainActivity: FlutterActivity()/class MainActivity: FlutterFragmentActivity()/' "$FILE"
+          echo "--- AFTER FIX ---"
+          cat "$FILE"
+          grep -q "FlutterFragmentActivity" "$FILE" || (echo "FIX FAILED" && exit 1)
+
+      - name: Set app label
         run: |
-          cd fazlaka_pay
+          sed -i 's/android:label="fazlaka_pay"/android:label="Fazlaka pay"/' fazlaka_pay/android/app/src/main/AndroidManifest.xml
+          sed -i 's/android:label=".*"/android:label="Fazlaka pay"/' fazlaka_pay/android/app/src/main/AndroidManifest.xml || true
+
+      - name: Get packages
+        working-directory: fazlaka_pay
+        run: |
           flutter pub add local_auth shared_preferences crypto
-          flutter build apk --release
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
+          flutter pub get
+
+      - name: Build APK
+        working-directory: fazlaka_pay
+        run: flutter build apk --release
+
+      - uses: actions/upload-artifact@v4
         with:
-          name: Fazlaka-pay-release
+          name: fazlaka-pay-apk
           path: fazlaka_pay/build/app/outputs/flutter-apk/app-release.apk
