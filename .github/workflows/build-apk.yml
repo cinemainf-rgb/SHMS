@@ -14,7 +14,8 @@ jobs:
           java-version: '17'
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: '3.27.0'
+          flutter-version: '3.24.5'
+          channel: 'stable'
       - name: Create app
         run: flutter create --org com.fazlaka.pay --project-name fazlaka_pay fazlaka_pay
       - name: Copy code
@@ -26,10 +27,11 @@ jobs:
         run: |
           MAIN="fazlaka_pay/android/app/src/main/kotlin/com/fazlaka/pay/MainActivity.kt"
           printf 'package com.fazlaka.pay\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
+          cat "$MAIN"
       - name: Build APK
         run: |
           cd fazlaka_pay
-          flutter pub add local_auth shared_preferences crypto
+          flutter pub add local_auth:2.3.0 shared_preferences crypto
           flutter build apk --release
       - name: Upload APK
         uses: actions/upload-artifact@v4
