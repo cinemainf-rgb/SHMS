@@ -15,21 +15,24 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: '3.27.0'
-      - name: Create temp app
-        run: flutter create temp_app
+      - name: Create app
+        run: flutter create --org com.fazlaka.pay --project-name fazlaka_pay fazlaka_pay
       - name: Copy code
-        run: cp -r lib/* temp_app/lib/
+        run: |
+          cp -r lib/* fazlaka_pay/lib/
+          cp pubspec.yaml fazlaka_pay/pubspec.yaml
+          sed -i 's/android:label="[^"]*"/android:label="Fazlaka pay"/' fazlaka_pay/android/app/src/main/AndroidManifest.xml
       - name: Fix fingerprint
         run: |
-          MAIN="temp_app/android/app/src/main/kotlin/com/example/temp_app/MainActivity.kt"
-          printf 'package com.example.temp_app\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
+          MAIN="fazlaka_pay/android/app/src/main/kotlin/com/fazlaka/pay/MainActivity.kt"
+          printf 'package com.fazlaka.pay\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
       - name: Build APK
         run: |
-          cd temp_app
-          flutter pub add local_auth shared_preferences
+          cd fazlaka_pay
+          flutter pub add local_auth shared_preferences crypto
           flutter build apk --release
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:
-          name: app-release
-          path: temp_app/build/app/outputs/flutter-apk/app-release.apk
+          name: Fazlaka-pay-release
+          path: fazlaka_pay/build/app/outputs/flutter-apk/app-release.apk
