@@ -12,9 +12,18 @@ jobs:
         with:
           flutter-version: '3.27.0'
           channel: 'stable'
-      - run: flutter pub get
-      - run: flutter build apk --release
+      - name: Create fresh project
+        run: |
+          flutter create -t app temp_app --org com.fazlaka --project-name fazlaka_pay
+          rm -rf temp_app/lib
+          cp -r lib temp_app/lib
+          cp pubspec.yaml temp_app/pubspec.yaml
+      - name: Build APK
+        run: |
+          cd temp_app
+          flutter pub get
+          flutter build apk --release
       - uses: actions/upload-artifact@v4
         with:
           name: fazlaka-apk
-          path: build/app/outputs/flutter-apk/app-release.apk
+          path: temp_app/build/app/outputs/flutter-apk/app-release.apk
