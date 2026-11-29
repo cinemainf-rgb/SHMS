@@ -255,12 +255,12 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin {
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]), borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: gold.withOpacity(0.5), blurRadius: 18, offset: const Offset(0, 5))]), child: const Center(child: Text('SMS', style: TextStyle(color: Color(0xFF0F3D3A), fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 0.5)))),
                       const SizedBox(width: 14),
-                      const Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
+                      Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                         Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
                         SizedBox(height: 4),
                         Text('إدارة المحل والمحاسبة', style: TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
                         SizedBox(height: 3),
-                        Text('شعبان محمد صادق', style: TextStyle(color: Colors.white.withOpacity(0.75), fontSize: 11, fontWeight: FontWeight.w600)),
+                        Text('شعبان محمد صادق', style: TextStyle(color: Color(0xBFFFFFFF), fontSize: 11, fontWeight: FontWeight.w600)),
                       ]),
                     ]),
                   ),
