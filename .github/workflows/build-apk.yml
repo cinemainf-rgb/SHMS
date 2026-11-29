@@ -1,12 +1,20 @@
-      - name: Fix Android for fingerprint
-        run: |
-          MAIN="temp_app/android/app/src/main/kotlin/com/example/temp_app/MainActivity.kt"
-          cat > "$MAIN" <<'EOF'
-          package com.example.temp_app
-          import io.flutter.embedding.android.FlutterFragmentActivity
-          class MainActivity : FlutterFragmentActivity()
-          EOF
-          cat "$MAIN"
-          MANIFEST="temp_app/android/app/src/main/AndroidManifest.xml"
-          grep -q "USE_BIOMETRIC" "$MANIFEST" || sed -i 's|<application|    <uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.USE_FINGERPRINT" />\n    <application|' "$MANIFEST"
-          cat "$MANIFEST"
+name: Build APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: '3.27.0'
+          channel: 'stable'
+      - run: flutter pub get
+      - run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: fazlaka-apk
+          path: build/app/outputs/flutter-apk/app-release.apk
