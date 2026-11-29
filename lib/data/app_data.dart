@@ -8,6 +8,7 @@ class WalletOp {
   Map<String,dynamic> toJson() => {'id':id,'walletId':walletId,'isIn':isIn,'amount':amount,'fee':fee,'note':note,'toNumber':toNumber,'date':date,'time':time,'opNumber':opNumber};
   factory WalletOp.fromJson(Map<String,dynamic> j) => WalletOp(id:j['id'], walletId:j['walletId'], isIn:j['isIn'], amount:(j['amount'] as num).toDouble(), fee:((j['fee']??0) as num).toDouble(), note:j['note'], toNumber:j['toNumber']??'', date:j['date'], time:j['time'], opNumber:(j['opNumber']??1000 as num).toInt());
 }
+
 class Wallet {
   String id; String name; String type; String phone; double balance; double limit; double used; String monthKey;
   Wallet({required this.id, required this.name, required this.type, required this.phone, required this.balance, required this.limit, required this.used, required this.monthKey});
@@ -16,6 +17,7 @@ class Wallet {
   Map<String,dynamic> toJson() => {'id':id,'name':name,'type':type,'phone':phone,'balance':balance,'limit':limit,'used':used,'monthKey':monthKey};
   factory Wallet.fromJson(Map<String,dynamic> j) => Wallet(id:j['id'], name:j['name'], type:j['type'], phone:j['phone'], balance:(j['balance'] as num).toDouble(), limit:(j['limit'] as num).toDouble(), used:(j['used'] as num).toDouble(), monthKey:j['monthKey']);
 }
+
 class StockItem {
   String id; String name; double buyPrice; double sellPrice; int qty;
   StockItem({required this.id, required this.name, required this.buyPrice, required this.sellPrice, required this.qty});
@@ -24,6 +26,7 @@ class StockItem {
   Map<String,dynamic> toJson() => {'id':id,'name':name,'buyPrice':buyPrice,'sellPrice':sellPrice,'qty':qty};
   factory StockItem.fromJson(Map<String,dynamic> j) => StockItem(id:j['id'], name:j['name'], buyPrice:(j['buyPrice'] as num).toDouble(), sellPrice:(j['sellPrice'] as num).toDouble(), qty:(j['qty'] as num).toInt());
 }
+
 class Debt {
   String id; String name; double total; double paid; String date; String dueDate; String note;
   Debt({required this.id, required this.name, required this.total, required this.paid, required this.date, required this.dueDate, required this.note});
@@ -32,12 +35,14 @@ class Debt {
   Map<String,dynamic> toJson() => {'id':id,'name':name,'total':total,'paid':paid,'date':date,'dueDate':dueDate,'note':note};
   factory Debt.fromJson(Map<String,dynamic> j) => Debt(id:j['id'], name:j['name'], total:(j['total'] as num).toDouble(), paid:(j['paid'] as num).toDouble(), date:j['date'], dueDate:j['dueDate'], note:j['note']);
 }
+
 class Expense {
   String id; String type; double amount; String date; String time; String note; String payFrom;
   Expense({required this.id, required this.type, required this.amount, required this.date, required this.time, required this.note, required this.payFrom});
   Map<String,dynamic> toJson() => {'id':id,'type':type,'amount':amount,'date':date,'time':time,'note':note,'payFrom':payFrom};
   factory Expense.fromJson(Map<String,dynamic> j) => Expense(id:j['id'], type:j['type'], amount:(j['amount'] as num).toDouble(), date:j['date'], time:j['time'], note:j['note'], payFrom:j['payFrom']);
 }
+
 class MaintenanceItem {
   String id; String device; String owner; String problem; double cost; double paid; String status; String date;
   MaintenanceItem({required this.id, required this.device, required this.owner, required this.problem, required this.cost, required this.paid, required this.status, required this.date});
@@ -45,12 +50,14 @@ class MaintenanceItem {
   Map<String,dynamic> toJson() => {'id':id,'device':device,'owner':owner,'problem':problem,'cost':cost,'paid':paid,'status':status,'date':date};
   factory MaintenanceItem.fromJson(Map<String,dynamic> j) => MaintenanceItem(id:j['id'], device:j['device'], owner:j['owner'], problem:j['problem'], cost:(j['cost'] as num).toDouble(), paid:(j['paid'] as num).toDouble(), status:j['status'], date:j['date']);
 }
+
 class Machine {
   String id; String name; double balance; double totalCommission;
   Machine({required this.id, required this.name, required this.balance, required this.totalCommission});
   Map<String,dynamic> toJson() => {'id':id,'name':name,'balance':balance,'totalCommission':totalCommission};
   factory Machine.fromJson(Map<String,dynamic> j) => Machine(id:j['id'], name:j['name'], balance:(j['balance'] as num).toDouble(), totalCommission:(j['totalCommission'] as num).toDouble());
 }
+
 class MachineOp {
   String id; String machineId; String service; double amount; double commission; String number; String date; String time; int opNumber;
   MachineOp({required this.id, required this.machineId, required this.service, required this.amount, required this.commission, required this.number, required this.date, required this.time, required this.opNumber});
@@ -58,12 +65,14 @@ class MachineOp {
   Map<String,dynamic> toJson() => {'id':id,'machineId':machineId,'service':service,'amount':amount,'commission':commission,'number':number,'date':date,'time':time,'opNumber':opNumber};
   factory MachineOp.fromJson(Map<String,dynamic> j) => MachineOp(id:j['id'], machineId:j['machineId'], service:j['service'], amount:(j['amount'] as num).toDouble(), commission:(j['commission'] as num).toDouble(), number:j['number'], date:j['date'], time:j['time'], opNumber:(j['opNumber'] as num).toInt());
 }
+
 class Sale {
   String id; String productName; double sellPrice; double buyPrice; int qty; double total; double profit; String payTo; String date; String time; int opNumber; bool isFloating; String note;
   Sale({required this.id, required this.productName, required this.sellPrice, required this.buyPrice, required this.qty, required this.total, required this.profit, required this.payTo, required this.date, required this.time, required this.opNumber, required this.isFloating, required this.note});
   Map<String,dynamic> toJson() => {'id':id,'productName':productName,'sellPrice':sellPrice,'buyPrice':buyPrice,'qty':qty,'total':total,'profit':profit,'payTo':payTo,'date':date,'time':time,'opNumber':opNumber,'isFloating':isFloating,'note':note};
   factory Sale.fromJson(Map<String,dynamic> j) => Sale(id:j['id'], productName:j['productName'], sellPrice:(j['sellPrice'] as num).toDouble(), buyPrice:(j['buyPrice'] as num).toDouble(), qty:(j['qty'] as num).toInt(), total:(j['total'] as num).toDouble(), profit:(j['profit'] as num).toDouble(), payTo:j['payTo'], date:j['date'], time:j['time'], opNumber:(j['opNumber'] as num).toInt(), isFloating:j['isFloating'], note:j['note']);
 }
+
 class Op { String title; double amount; String time; String date; Op(this.title, this.amount, this.time, this.date); }
 
 class AppData {
@@ -154,6 +163,12 @@ class AppData {
   }
 
   static Future<void> addWallet(String name, String type, String phone, double balance) async { wallets.add(Wallet(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, type:type, phone:phone, balance:balance, limit:limitForTypeDouble(type), used:0, monthKey:currentMonthKey())); await save(); }
+  
+  static Future<void> deleteWallet(String id) async {
+    wallets.removeWhere((w) => w.id == id);
+    await save();
+  }
+
   static String? addOp(String walletId, bool isIn, double amount, double fee, String note, String toNumber) {
     final w = wallets.firstWhere((e)=>e.id==walletId);
     if (amount <= 0) return 'اكتب مبلغ صح';
@@ -165,6 +180,31 @@ class AppData {
     operations.insert(0, Op('${isIn ? "وارد" : "صادر"} ${w.type} ${w.phone}', isIn ? amount : -total, nowTime(), nowDate()));
     save(); return null;
   }
+  
+  static String? transfer(String fromId, String toId, double amount, double fee, String note) {
+    final from = wallets.firstWhere((e)=>e.id==fromId);
+    final to = wallets.firstWhere((e)=>e.id==toId);
+    final total = amount + fee;
+    
+    if (amount <= 0) return 'مبلغ غير صحيح';
+    if (total > from.balance) return 'رصيد المحفظة الأولى مش كفاية';
+    if (from.hasLimit && total > from.remaining) return 'تجاوزت ليمت المحفظة الأولى';
+    
+    from.balance -= total;
+    if (from.hasLimit) from.used += total;
+    to.balance += amount;
+    
+    lastOpNumber++;
+    walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString(), walletId: fromId, isIn: false, amount: amount, fee: fee, note: note.isEmpty ? 'تحويل إلى ${to.name}' : note, toNumber: to.phone, date: nowDate(), time: nowTime(), opNumber: lastOpNumber));
+    walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString() + 'r', walletId: toId, isIn: true, amount: amount, fee: 0, note: 'تحويل من ${from.name}', toNumber: from.phone, date: nowDate(), time: nowTime(), opNumber: lastOpNumber));
+    
+    operations.insert(0, Op('تحويل إلى ${to.name}', -total, nowTime(), nowDate()));
+    operations.insert(0, Op('تحويل من ${from.name}', amount, nowTime(), nowDate()));
+    
+    save(); 
+    return null;
+  }
+
   static String? editOp(String opId, bool newIsIn, double newAmount, double newFee, String newNote, String newTo) {
     final idx = walletOps.indexWhere((e)=>e.id==opId); if (idx==-1) return 'مش موجودة';
     final old = walletOps[idx]; final w = wallets.firstWhere((e)=>e.id==old.walletId);
@@ -175,15 +215,18 @@ class AppData {
     walletOps[idx] = WalletOp(id:old.id, walletId:old.walletId, isIn:newIsIn, amount:newAmount, fee:newFee, note:newNote, toNumber:newTo, date:old.date, time:old.time, opNumber:old.opNumber);
     save(); return null;
   }
+
   static Future<void> deleteOp(String opId) async {
     final idx = walletOps.indexWhere((e)=>e.id==opId); if (idx==-1) return;
     final old = walletOps[idx]; final w = wallets.firstWhere((e)=>e.id==old.walletId);
     if (old.isIn) w.balance -= old.amount; else { w.balance += old.total; if (w.hasLimit) w.used -= old.total; }
     walletOps.removeAt(idx); await save();
   }
+
   static Future<void> addStock(String name, double buy, double sell, int qty) async { stock.add(StockItem(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, buyPrice:buy, sellPrice:sell, qty:qty)); await save(); }
   static Future<void> editStock(String id, String name, double buy, double sell, int qty) async { final i = stock.indexWhere((e)=>e.id==id); if (i!=-1) { stock[i] = StockItem(id:id, name:name, buyPrice:buy, sellPrice:sell, qty:qty); await save(); } }
   static Future<void> deleteStock(String id) async { stock.removeWhere((e)=>e.id==id); await save(); }
+
   static Future<void> addDebt(String name, double total, String dueDate, String note) async { debts.add(Debt(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, total:total, paid:0, date:nowDate(), dueDate:dueDate, note:note)); await save(); }
   static String? payDebt(String debtId, double amount, String payTo) {
     final d = debts.firstWhere((e)=>e.id==debtId);
@@ -193,18 +236,21 @@ class AppData {
     else { final w = wallets.firstWhere((e)=>e.id==payTo); w.balance += amount; walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString(), walletId: payTo, isIn:true, amount:amount, fee:0, note:'سداد دين ${d.name}', toNumber:'', date:nowDate(), time:nowTime(), opNumber: ++lastOpNumber)); }
     save(); return null;
   }
+
   static String? addExpense(String type, double amount, String payFrom, String note) {
     if (payFrom == 'CASH') { if (amount > cash) return 'الكاش مش كفاية'; cash -= amount; }
     else { final w = wallets.firstWhere((e)=>e.id==payFrom); if (amount > w.balance) return 'رصيدك مش كفاية'; if (w.hasLimit && amount > w.remaining) return 'عديت الليمت'; w.balance -= amount; if (w.hasLimit) w.used += amount; }
     expenses.insert(0, Expense(id: DateTime.now().millisecondsSinceEpoch.toString(), type:type, amount:amount, date:nowDate(), time:nowTime(), note:note, payFrom:payFrom));
     save(); return null;
   }
+
   static Future<void> addMaintenance(String device, String owner, String problem, double cost) async { maintenances.add(MaintenanceItem(id: DateTime.now().millisecondsSinceEpoch.toString(), device:device, owner:owner, problem:problem, cost:cost, paid:0, status:'في الانتظار', date:nowDate())); await save(); }
   static Future<void> payMaintenance(String id, double amount, String payTo) async {
     final m = maintenances.firstWhere((e)=>e.id==id); m.paid += amount; if (m.paid >= m.cost) m.status = 'تم';
     if (payTo == 'CASH') cash += amount; else { final w = wallets.firstWhere((e)=>e.id==payTo); w.balance += amount; }
     await save();
   }
+
   static String? addMachineOp(String machineId, String service, double amount, double commission, String number) {
     final mc = machines.firstWhere((e)=>e.id==machineId);
     if (amount > mc.balance) return 'رصيد المكنة مش كفاية';
@@ -213,12 +259,14 @@ class AppData {
     machineOps.insert(0, MachineOp(id: DateTime.now().millisecondsSinceEpoch.toString(), machineId: machineId, service:service, amount:amount, commission:commission, number:number, date:nowDate(), time:nowTime(), opNumber:lastOpNumber));
     save(); return null;
   }
+  
   static String? rechargeMachine(String machineId, double amount, String from) {
     final mc = machines.firstWhere((e)=>e.id==machineId);
     if (from == 'CASH') { if (amount > cash) return 'الكاش مش كفاية'; cash -= amount; }
     else { final w = wallets.firstWhere((e)=>e.id==from); if (amount > w.balance) return 'رصيدك مش كفاية'; if (w.hasLimit && amount > w.remaining) return 'عديت الليمت'; w.balance -= amount; if (w.hasLimit) w.used += amount; }
     mc.balance += amount; save(); return null;
   }
+
   static String? sellProduct(String stockId, int qty, String payTo) {
     final it = stock.firstWhere((e)=>e.id==stockId);
     if (qty > it.qty) return 'الكمية مش كفاية';
@@ -229,6 +277,7 @@ class AppData {
     sales.insert(0, Sale(id: DateTime.now().millisecondsSinceEpoch.toString(), productName: it.name, sellPrice: it.sellPrice, buyPrice: it.buyPrice, qty: qty, total: total, profit: profit, payTo: payTo, date: nowDate(), time: nowTime(), opNumber: lastOpNumber, isFloating: false, note: ''));
     save(); return null;
   }
+
   static String? addFloating(double amount, String note, String payTo) {
     if (note.trim().isEmpty) return 'اكتب ملحوظة - الفاتورة الطايرة لازم ملحوظة';
     lastOpNumber++;
@@ -236,5 +285,6 @@ class AppData {
     sales.insert(0, Sale(id: DateTime.now().millisecondsSinceEpoch.toString(), productName: 'فاتورة طايرة', sellPrice: amount, buyPrice: 0, qty: 1, total: amount, profit: amount, payTo: payTo, date: nowDate(), time: nowTime(), opNumber: lastOpNumber, isFloating: true, note: note));
     save(); return null;
   }
+  
   static Map<String,int> closeDay(double actual) { final expected = totalAssets.toInt(); return {'expected': expected, 'actual': actual.toInt(), 'diff': actual.toInt() - expected}; }
 }
