@@ -23,6 +23,8 @@ jobs:
           rm -rf temp_app/lib
           cp -r lib temp_app/lib
           cp pubspec.yaml temp_app/pubspec.yaml
+          # إذن البصمة - ده اللي كان ناقص
+          sed -i 's|<application|<uses-permission android:name="android.permission.USE_BIOMETRIC" />\n    <uses-permission android:name="android.permission.USE_FINGERPRINT" />\n    <application|' temp_app/android/app/src/main/AndroidManifest.xml
       - name: Build APK
         run: |
           cd temp_app
