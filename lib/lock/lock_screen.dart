@@ -328,7 +328,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                     ]),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-                      decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withOpacity(0.12), Colors.white.withOpacity(0.04)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withOpacity(0.35), width: 1), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 10))]),
+                      decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withOpacity(0.12), Colors.white.withOpacity(0.04)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withOpacity(0.35), width: 1), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.35), blurRadius: 28, offset: const Offset(0, 12)), BoxShadow(color: gold.withOpacity(0.12), blurRadius: 24)]),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]), borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: gold.withOpacity(0.5), blurRadius: 18, offset: const Offset(0, 5))]), child: const Center(child: Text('SMS', style: TextStyle(color: Color(0xFF0F3D3A), fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 0.5)))),
                         const SizedBox(width: 14),
@@ -423,7 +423,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
 
   Widget _row(List<_KeyData> keys) => Row(mainAxisAlignment: MainAxisAlignment.center, children: keys.map((k) => _keyButton(label: k.label, onTap: () => _onKey(k.label))).toList());
   Widget _keyButton({String? label, IconData? icon, required VoidCallback onTap, VoidCallback? onLongPress}) {
-    return Container(width: 82, height: 82, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withOpacity(0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.3), onTap: onTap, onLongPress: onLongPress, child: Center(child: label != null ? Text(label, style: const TextStyle(color: Colors.white, fontSize: 30, fontWeight: FontWeight.w500)) : Icon(icon, color: Colors.white, size: 26)))));
+    return Container(width: 82, height: 82, margin: const EdgeInsets.all(4), decoration: BoxDecoration(shape: BoxShape.circle, color: Colors.white.withOpacity(0.09), border: Border.all(color: gold.withOpacity(0.35), width: 1), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.25), blurRadius: 12, offset: const Offset(0, 4))]), child: Material(color: Colors.transparent, shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.35), onTap: onTap, onLongPress: onLongPress, child: Center(child: label != null ? Text(label, style: const TextStyle(color: Colors.white, fontSize: 32, fontWeight: FontWeight.w500)) : Icon(icon, color: Colors.white, size: 26)))));
   }
 }
 
