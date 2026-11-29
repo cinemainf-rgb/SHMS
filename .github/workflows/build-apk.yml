@@ -27,7 +27,9 @@ jobs:
         run: |
           MAIN="fazlaka_pay/android/app/src/main/kotlin/com/fazlaka/pay/MainActivity.kt"
           printf 'package com.fazlaka.pay\nimport io.flutter.embedding.android.FlutterFragmentActivity\nclass MainActivity : FlutterFragmentActivity()\n' > "$MAIN"
+          echo "=== MainActivity ==="
           cat "$MAIN"
+          grep -q "FlutterFragmentActivity" "$MAIN" || (echo "FIX FAILED" && exit 1)
       - name: Build APK
         run: |
           cd fazlaka_pay
