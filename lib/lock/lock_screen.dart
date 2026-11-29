@@ -118,29 +118,23 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
   }
 
   Future<void> _bio() async {
-    if (_isSettingPin || _isLoadingData) return;
-    setState(() => _message = "جاري فتح البصمة...");
+    if (_isLoading || _isSettingPin || _isLoadingData) return;
     try {
       final auth = LocalAuthentication();
       final canCheck = await auth.canCheckBiometrics;
-      final supported = await auth.isDeviceSupported();
-      if (!canCheck || !supported) {
+      if (!canCheck) {
         if (mounted) setState(() => _message = "البصمة غير مفعلة على الجهاز");
         return;
       }
       final ok = await auth.authenticate(
         localizedReason: "افتح ببصمتك",
-        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true, useErrorDialogs: true),
+        options: const AuthenticationOptions(biometricOnly: true, stickyAuth: true),
       );
       if (ok && mounted) {
-        await _clearLockout();
+        _clearLockout();
         _showSuccessThenGo();
-      } else {
-        if (mounted) setState(() => _message = "البصمة اترفضت - حاول تاني");
       }
-    } catch (e) {
-      if (mounted) setState(() => _message = "مشكلة في البصمة: $e");
-    }
+    } catch (_) {}
   }
 
   void _showSuccessThenGo() {
@@ -250,146 +244,4 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
   }
 
   String get _time {
-    final h = _now.hour > 12 ? _now.hour - 12 : (_now.hour == 0 ? 12 : _now.hour);
-    return '$h:${_now.minute.toString().padLeft(2, '0')}';
-  }
-
-  String get _greeting {
-    final h = _now.hour;
-    if (h >= 5 && h < 12) return 'صباح الفل';
-    if (h >= 12 && h < 17) return 'نهارك سعيد';
-    if (h >= 17 && h < 21) return 'مساء الفل';
-    return 'ليلة سعيدة';
-  }
-
-  String get _weekDay => ['الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة','السبت','الأحد'][_now.weekday - 1];
-
-  @override
-  Widget build(BuildContext context) {
-    final bool isLocked = _lockSecondsLeft > 0;
-    return PopScope(
-      canPop: false,
-      child: Scaffold(
-        body: Stack(
-          children: [
-            Container(decoration: const BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [Color(0xFF123F3B), Color(0xFF0A2A27), Color(0xFF051312)]))),
-            Positioned(top: -40, right: -40, child: _glow(180, gold.withOpacity(0.18))),
-            Positioned(bottom: 140, left: -70, child: _glow(240, deepGreen.withOpacity(0.5))),
-            Positioned(top: 200, left: 30, child: _glow(100, Colors.white.withOpacity(0.04))),
-            SafeArea(
-              child: FadeTransition(
-                opacity: _fade,
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.spaceEvenly,
-                  children: [
-                    Column(children: [
-                      Text(_greeting, style: const TextStyle(color: gold, fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 1)),
-                      const SizedBox(height: 6),
-                      Text(_time, style: const TextStyle(color: Colors.white, fontSize: 52, fontWeight: FontWeight.w200, letterSpacing: 1, height: 1)),
-                      const SizedBox(height: 6),
-                      Directionality(textDirection: TextDirection.ltr, child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                        Text(_weekDay, style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
-                        Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
-                        Text('${_now.day}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
-                        Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
-                        Text(['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'][_now.month - 1], style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
-                        Text('  •  ', style: TextStyle(color: gold.withOpacity(0.8), fontSize: 13)),
-                        Text('${_now.year}', style: TextStyle(color: Colors.white.withOpacity(0.6), fontSize: 13)),
-                      ])),
-                    ]),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
-                      decoration: BoxDecoration(gradient: LinearGradient(colors: [Colors.white.withOpacity(0.12), Colors.white.withOpacity(0.04)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withOpacity(0.35), width: 1), boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.3), blurRadius: 24, offset: const Offset(0, 10))]),
-                      child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Container(width: 50, height: 50, decoration: BoxDecoration(gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]), borderRadius: BorderRadius.circular(15), boxShadow: [BoxShadow(color: gold.withOpacity(0.5), blurRadius: 18, offset: const Offset(0, 5))]), child: const Center(child: Text('SMS', style: TextStyle(color: Color(0xFF0F3D3A), fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 0.5)))),
-                        const SizedBox(width: 14),
-                        Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
-                          const Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                          const SizedBox(height: 4),
-                          const Text('إدارة المحل والمحاسبة', style: TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
-                          const SizedBox(height: 3),
-                          const Text('م. شعبان محمد صادق', style: TextStyle(color: Color(0xBFFFFFFF), fontSize: 11, fontWeight: FontWeight.w600)),
-                        ]),
-                      ]),
-                    ),
-                    _isLoadingData
-                      ? const CircularProgressIndicator(color: gold)
-                      : Column(children: [
-                          AnimatedBuilder(
-                            animation: _shakeAnim,
-                            builder: (context, child) {
-                              return Transform.translate(offset: Offset(_shakeAnim.value, 0), child: child);
-                            },
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: List.generate(4, (i) => AnimatedContainer(duration: const Duration(milliseconds: 180), margin: const EdgeInsets.symmetric(horizontal: 10), width: i < pin.length ? 16 : 12, height: i < pin.length ? 16 : 12, decoration: BoxDecoration(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.transparent), shape: BoxShape.circle, border: Border.all(color: _wrong ? Colors.redAccent : (i < pin.length ? gold : Colors.white38), width: 1.4), boxShadow: i < pin.length ? [BoxShadow(color: gold.withOpacity(0.4), blurRadius: 10)] : null)))),
-                          ),
-                          const SizedBox(height: 10),
-                          SizedBox(height: 20, child: Text(_message, textAlign: TextAlign.center, style: TextStyle(color: _wrong || isLocked ? Colors.redAccent : Colors.white.withOpacity(0.7), fontSize: 13, fontWeight: FontWeight.w600))),
-                          const SizedBox(height: 8),
-                          Opacity(
-                            opacity: isLocked ? 0.35 : 1.0,
-                            child: Column(children: [
-                              _row([_KeyData('1',''), _KeyData('2',''), _KeyData('3','')]),
-                              _row([_KeyData('4',''), _KeyData('5',''), _KeyData('6','')]),
-                              _row([_KeyData('7',''), _KeyData('8',''), _KeyData('9','')]),
-                              Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                _keyButton(icon: Icons.backspace_outlined, onTap: () => _onKey('back')),
-                                _keyButton(label: '0', sub: '', onTap: () => _onKey('0')),
-                                _fingerprintButton(),
-                              ]),
-                            ]),
-                          ),
-                        ]),
-                    if (_isLoading)
-                      Container(width: 74, height: 74, decoration: const BoxDecoration(shape: BoxShape.circle, color: gold), child: const Icon(Icons.check, color: deepGreen, size: 40))
-                    else
-                      const Text("FAZLAKA PAY v1.0.0", style: TextStyle(color: Colors.white38, fontSize: 11)),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-    );
-  }
-
-  Widget _glow(double s, Color c) => Container(width: s, height: s, decoration: BoxDecoration(shape: BoxShape.circle, color: c, boxShadow: [BoxShadow(color: c, blurRadius: 60, spreadRadius: 20)]));
-
-  Widget _fingerprintButton() {
-    if (_isSettingPin || _isLoadingData) {
-      return Container(width: 82, height: 82, margin: const EdgeInsets.all(4));
-    }
-    return Container(
-      width: 82, height: 82, margin: const EdgeInsets.all(4),
-      child: Material(
-        color: gold.withOpacity(0.18),
-        shape: const CircleBorder(),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          customBorder: const CircleBorder(),
-          splashColor: gold.withOpacity(0.3),
-          onTap: _bio,
-          child: AnimatedBuilder(
-            animation: _pulse,
-            builder: (context, child) {
-              return Container(
-                decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: gold.withOpacity(0.7 - _pulse.value * 0.3), width: 1.5), boxShadow: [BoxShadow(color: gold.withOpacity(0.25 * (1 - _pulse.value)), blurRadius: 20, spreadRadius: 2)]),
-                child: const Center(child: Icon(Icons.fingerprint, color: goldLight, size: 32)),
-              );
-            },
-          ),
-        ),
-      ),
-    );
-  }
-
-  Widget _row(List<_KeyData> keys) => Row(mainAxisAlignment: MainAxisAlignment.center, children: keys.map((k) => _keyButton(label: k.label, sub: k.sub, onTap: () => _onKey(k.label))).toList());
-  Widget _keyButton({String? label, String? sub, IconData? icon, required VoidCallback onTap}) {
-    return Container(width: 82, height: 82, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withOpacity(0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.3), onTap: onTap, child: Center(child: label != null ? Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)) : Icon(icon, color: Colors.white, size: 26)))));
-  }
-}
-
-class _KeyData {
-  final String label; final String sub;
-  _KeyData(this.label, this.sub);
-}
+    final h = _now.hour > 12 ? _now.hour - 12 : (_now.hour == 0
