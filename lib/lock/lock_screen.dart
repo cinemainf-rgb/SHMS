@@ -5,7 +5,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:local_auth/local_auth.dart';
-import '../dashboard/dashboard_screen.dart';
 
 class LockScreen extends StatefulWidget {
   const LockScreen({super.key});
@@ -298,4 +297,143 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                               mainAxisSize: MainAxisSize.min,
                               children: [
                                 _keyButton(label: '0', sub: '+', size: keySize, onTap: () => _onKey('0')),
-                                _keyButton(icon: Icons.backspace_outlined,
+                                _keyButton(icon: Icons.backspace_outlined, size: keySize, onTap: () => _onKey('back')),
+                              ],
+                            ),
+                          ),
+                        ),
+                      ]),
+                    ],
+                  ),
+                  Container(width: 110, height: 3.5, decoration: BoxDecoration(color: gold.withOpacity(0.4), borderRadius: BorderRadius.circular(10))),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _row(List<_KeyData> keys, double size) => Row(mainAxisAlignment: MainAxisAlignment.center, children: keys.map((k) => _keyButton(label: k.label, sub: k.sub, size: size, onTap: () => _onKey(k.label))).toList());
+
+  Widget _keyButton({String? label, String? sub, IconData? icon, required double size, required VoidCallback onTap}) {
+    return Semantics(
+      label: label != null ? 'زر $label' : 'مسح',
+      child: Container(width: size, height: size, margin: const EdgeInsets.all(4), child: Material(color: Colors.white.withOpacity(0.10), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), splashColor: gold.withOpacity(0.3), onTap: onTap, child: Center(child: label != null ? Column(mainAxisAlignment: MainAxisAlignment.center, children: [Text(label, style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w500, height: 1)), if (sub != null && sub.isNotEmpty) Text(sub, style: TextStyle(color: Colors.white.withOpacity(0.5), fontSize: 9, letterSpacing: 2, height: 1.4))]) : Icon(icon, color: Colors.white, size: 26))))),
+    );
+  }
+
+  Widget _fingerButton(double size) {
+    return Semantics(label: 'فتح بالبصمة', child: Container(width: size, height: size, margin: const EdgeInsets.all(4), child: Material(color: gold.withOpacity(0.18), shape: const CircleBorder(), clipBehavior: Clip.antiAlias, child: InkWell(customBorder: const CircleBorder(), onTap: _bio, child: AnimatedBuilder(animation: _pulse, builder: (_, __) => Icon(Icons.fingerprint, color: goldLight, size: 30 + _pulse.value * 2))))));
+  }
+}
+
+class _KeyData {
+  final String label; final String sub;
+  _KeyData(this.label, this.sub);
+}
+
+// الداشبورد جوه نفس الملف - عشان مفيش ملف ناقص يكسر البناء
+class DashboardScreen extends StatelessWidget {
+  const DashboardScreen({super.key});
+  static const Color gold = Color(0xFFC9A86A);
+  static const Color goldLight = Color(0xFFE8C87E);
+  static const Color deepGreen = Color(0xFF0F3D3A);
+  static const Color dark = Color(0xFF0A2A27);
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: dark,
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Container(width: 48, height: 48, decoration: BoxDecoration(gradient: const LinearGradient(colors: [goldLight, gold, Color(0xFF9A7B4A)]), borderRadius: BorderRadius.circular(14)), child: const Center(child: Text('F', style: TextStyle(color: deepGreen, fontSize: 26, fontWeight: FontWeight.w900)))),
+                  const SizedBox(width: 12),
+                  const Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.2)), Text('الثلاثاء • 2 ديسمبر', style: TextStyle(color: Colors.white54, fontSize: 12))]),
+                  const Spacer(),
+                  Container(width: 42, height: 42, decoration: BoxDecoration(color: Colors.white.withOpacity(0.10), shape: BoxShape.circle), child: const Icon(Icons.notifications_none, color: Colors.white)),
+                ],
+              ),
+              const SizedBox(height: 20),
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(20),
+                decoration: BoxDecoration(gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF1A4A44), Color(0xFF0F3D3A)]), borderRadius: BorderRadius.circular(24), border: Border.all(color: gold.withOpacity(0.35))),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('إجمالي الأصول', style: TextStyle(color: Colors.white70, fontSize: 13)),
+                    const SizedBox(height: 6),
+                    const Text('248,500 ج', style: TextStyle(color: Colors.white, fontSize: 34, fontWeight: FontWeight.w900)),
+                    const SizedBox(height: 16),
+                    Row(children: [ _miniStat('كاش', '8,500 ج'), const SizedBox(width: 12), _miniStat('محافظ', '220,000 ج'), const SizedBox(width: 12), _miniStat('بضاعة', '20,000 ج')]),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text('الخدمات', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              GridView.count(
+                shrinkWrap: true,
+                physics: const NeverScrollableScrollPhysics(),
+                crossAxisCount: 4,
+                mainAxisSpacing: 12,
+                crossAxisSpacing: 12,
+                childAspectRatio: 0.95,
+                children: [
+                  _service(Icons.account_balance_wallet, 'محافظ', gold),
+                  _service(Icons.inventory_2_outlined, 'مخزون', Colors.white),
+                  _service(Icons.people_outline, 'ديون', Colors.white),
+                  _service(Icons.receipt_long_outlined, 'ماكينات', Colors.white),
+                  _service(Icons.shopping_cart_outlined, 'بيع', Colors.white),
+                  _service(Icons.receipt_outlined, 'فاتورة', Colors.white),
+                  _service(Icons.money_off_outlined, 'مصاريف', Colors.white),
+                  _service(Icons.build_outlined, 'صيانة', Colors.white),
+                ],
+              ),
+              const SizedBox(height: 20),
+              const Text('آخر الحركات', style: TextStyle(color: Colors.white, fontSize: 17, fontWeight: FontWeight.w800)),
+              const SizedBox(height: 12),
+              _movement('فودافون كاش • 01016620065', 'وارد', '+ 5,000 ج', Colors.greenAccent),
+              _movement('انستا باي • تحويل', 'صادر', '- 2,000 ج', Colors.redAccent),
+              _movement('فوري • شحن', 'ماكينة', '+ 120 ج', Colors.greenAccent),
+            ],
+          ),
+        ),
+      ),
+      bottomNavigationBar: BottomNavigationBar(
+        backgroundColor: const Color(0xFF0A2A27),
+        selectedItemColor: gold,
+        unselectedItemColor: Colors.white38,
+        type: BottomNavigationBarType.fixed,
+        currentIndex: 0,
+        onTap: (_) {},
+        items: const [
+          BottomNavigationBarItem(icon: Icon(Icons.home), label: 'الرئيسية'),
+          BottomNavigationBarItem(icon: Icon(Icons.account_balance_wallet), label: 'محافظ'),
+          BottomNavigationBarItem(icon: Icon(Icons.inventory_2), label: 'مخزون'),
+          BottomNavigationBarItem(icon: Icon(Icons.receipt_long), label: 'ماكينات'),
+          BottomNavigationBarItem(icon: Icon(Icons.more_horiz), label: 'المزيد'),
+        ],
+      ),
+    );
+  }
+
+  Widget _miniStat(String label, String value) {
+    return Expanded(child: Container(padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 8), decoration: BoxDecoration(color: Colors.white.withOpacity(0.08), borderRadius: BorderRadius.circular(14)), child: Column(children: [Text(label, style: const TextStyle(color: Colors.white60, fontSize: 11)), const SizedBox(height: 4), Text(value, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w800))])));
+  }
+
+  Widget _service(IconData icon, String label, Color iconColor) {
+    return Container(decoration: BoxDecoration(color: Colors.white.withOpacity(0.07), borderRadius: BorderRadius.circular(18), border: Border.all(color: Colors.white.withOpacity(0.06))), child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [Icon(icon, color: iconColor, size: 26), const SizedBox(height: 8), Text(label, style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.w600))]));
+  }
+
+  Widget _movement(String title, String tag, String amount, Color amountColor) {
+    return Container(margin: const EdgeInsets.only(bottom: 10), padding: const EdgeInsets.all(14), decoration: BoxDecoration(color: Colors.white.withOpacity(0.07), borderRadius: BorderRadius.circular(16)), child: Row(children: [Container(width: 40, height: 40, decoration: BoxDecoration(color: Colors.white.withOpacity(0.10), borderRadius: BorderRadius.circular(12)), child: const Icon(Icons.swap_horiz, color: gold, size: 20)), const SizedBox(width: 12), Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Text(title, style: const TextStyle(color: Colors.white, fontSize: 13, fontWeight: FontWeight.w700)), const SizedBox(height: 3), Text(tag, style: const TextStyle(color: Colors.white54, fontSize: 11))])), Text(amount, style: TextStyle(color: amountColor, fontSize: 14, fontWeight: FontWeight.w800))]));
+  }
+}
