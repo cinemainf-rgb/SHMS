@@ -49,18 +49,13 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 1. كارت إجمالي المحافظ =================
   Widget _buildTotalBalanceCard() {
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
       padding: const EdgeInsets.all(20),
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          colors: [gold.withOpacity(0.2), cardColor],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
+        gradient: LinearGradient(colors: [gold.withOpacity(0.2), cardColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
         borderRadius: BorderRadius.circular(20),
         border: Border.all(color: gold.withOpacity(0.3)),
       ),
@@ -76,10 +71,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
                 AppData.hideBalances ? '**** ج' : '${AppData.walletsBalance.toInt()} ج',
                 style: const TextStyle(color: Colors.white, fontSize: 28, fontWeight: FontWeight.w900),
               ),
-              Text(
-                '${AppData.wallets.length} محافظ',
-                style: const TextStyle(color: Colors.white54, fontSize: 13),
-              )
+              Text('${AppData.wallets.length} محافظ', style: const TextStyle(color: Colors.white54, fontSize: 13)),
             ],
           ),
         ],
@@ -87,19 +79,19 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 2. كارت المحفظة =================
   Widget _buildWalletCard(Wallet wallet) {
     IconData icon = Icons.account_balance_wallet;
     if (wallet.type.contains('فودافون')) icon = Icons.phone_android;
     if (wallet.type.contains('انستا')) icon = Icons.account_balance;
+    if (wallet.type.contains('فوري كاش')) icon = Icons.storefront;
+    if (wallet.type.contains('ماي فوري')) icon = Icons.point_of_sale;
 
-    // حساب الليمت
     double limitRatio = wallet.hasLimit ? (wallet.used / wallet.limit).clamp(0.0, 1.0) : 0.0;
-    int remainingLimit = wallet.hasLimit ? wallet.remaining.toInt() : 0;
+    int remainingLimit = wallet.hasLimit ? (wallet.limit - wallet.used).toInt() : 0;
+    if (remainingLimit < 0) remainingLimit = 0; 
     
-    // تحديد لون شريط الليمت
     Color limitColor = Colors.greenAccent;
-    if (limitRatio > 0.8) limitColor = Colors.redAccent;
+    if (limitRatio > 0.8 || remainingLimit == 0) limitColor = Colors.redAccent;
     else if (limitRatio > 0.5) limitColor = Colors.orangeAccent;
 
     return Container(
@@ -114,7 +106,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // الهيدر
           Row(
             children: [
               Container(
@@ -133,7 +124,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
                   ],
                 ),
               ),
-              // الرصيد
               Column(
                 crossAxisAlignment: CrossAxisAlignment.end,
                 children: [
@@ -147,7 +137,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
             ],
           ),
 
-          // شريط الليمت
           if (wallet.hasLimit) ...[
             const SizedBox(height: 16),
             Row(
@@ -173,7 +162,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
           Divider(color: Colors.white.withOpacity(0.1), height: 1),
           const SizedBox(height: 12),
 
-          // الأزرار
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
@@ -213,7 +201,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 3. نافذة وارد / صادر =================
   void _showTransactionSheet(BuildContext context, Wallet wallet, bool isIn) {
     final formKey = GlobalKey<FormState>();
     final amountCtrl = TextEditingController();
@@ -222,9 +209,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
     final targetCtrl = TextEditingController();
 
     showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      isScrollControlled: true,
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return Padding(
@@ -232,67 +217,28 @@ class _WalletsScreenState extends State<WalletsScreen> {
           child: Form(
             key: formKey,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  isIn ? 'إضافة وارد (${wallet.name})' : 'إضافة صادر (${wallet.name})',
-                  style: TextStyle(color: isIn ? Colors.greenAccent : Colors.redAccent, fontSize: 18, fontWeight: FontWeight.bold),
-                ),
+                Text(isIn ? 'إضافة وارد (${wallet.name})' : 'إضافة صادر (${wallet.name})', style: TextStyle(color: isIn ? Colors.greenAccent : Colors.redAccent, fontSize: 18, fontWeight: FontWeight.bold)),
                 const SizedBox(height: 16),
-                
                 TextFormField(
-                  controller: amountCtrl,
-                  keyboardType: TextInputType.number,
-                  autofocus: true,
+                  controller: amountCtrl, keyboardType: TextInputType.number, autofocus: true,
                   style: const TextStyle(color: Colors.white),
                   decoration: const InputDecoration(labelText: 'المبلغ', labelStyle: TextStyle(color: gold)),
-                  validator: (val) {
-                    if (val == null || val.isEmpty) return 'اكتب المبلغ';
-                    final amt = double.tryParse(val);
-                    if (amt == null || amt <= 0) return 'مبلغ غير صحيح';
-                    return null;
-                  },
+                  validator: (val) => (val == null || val.isEmpty || double.tryParse(val)! <= 0) ? 'مبلغ غير صحيح' : null,
                 ),
-                
-                TextFormField(
-                  controller: feeCtrl,
-                  keyboardType: TextInputType.number,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(labelText: 'العمولة (اختياري)', labelStyle: TextStyle(color: gold)),
-                ),
-                
-                TextFormField(
-                  controller: targetCtrl,
-                  keyboardType: TextInputType.phone,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(labelText: 'رقم المحفظة/الهدف', labelStyle: TextStyle(color: gold)),
-                ),
-                
-                TextFormField(
-                  controller: noteCtrl,
-                  style: const TextStyle(color: Colors.white),
-                  decoration: const InputDecoration(labelText: 'ملاحظات', labelStyle: TextStyle(color: gold)),
-                ),
-                
+                TextFormField(controller: feeCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'العمولة (اختياري)', labelStyle: TextStyle(color: gold))),
+                TextFormField(controller: targetCtrl, keyboardType: TextInputType.phone, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'رقم المحفظة/الهدف', labelStyle: TextStyle(color: gold))),
+                TextFormField(controller: noteCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'ملاحظات', labelStyle: TextStyle(color: gold))),
                 const SizedBox(height: 20),
                 SizedBox(
-                  width: double.infinity,
-                  height: 50,
+                  width: double.infinity, height: 50,
                   child: ElevatedButton(
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: isIn ? Colors.green : Colors.red, 
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))
-                    ),
+                    style: ElevatedButton.styleFrom(backgroundColor: isIn ? Colors.green : Colors.red, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                     onPressed: () async {
-                      FocusScope.of(context).unfocus(); // قفل الكيبورد
+                      FocusScope.of(context).unfocus();
                       if (!formKey.currentState!.validate()) return;
-
-                      double amount = double.parse(amountCtrl.text);
-                      double fee = double.tryParse(feeCtrl.text) ?? 0;
-                      
-                      String? error = AppData.addOp(wallet.id, isIn, amount, fee, noteCtrl.text, targetCtrl.text);
-
+                      String? error = AppData.addOp(wallet.id, isIn, double.parse(amountCtrl.text), double.tryParse(feeCtrl.text) ?? 0, noteCtrl.text, targetCtrl.text);
                       if (error != null) {
                         if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.red));
                       } else {
@@ -313,7 +259,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 4. نافذة التحويل بين المحافظ =================
   void _showTransferSheet(BuildContext context, Wallet fromWallet) {
     final formKey = GlobalKey<FormState>();
     final amountCtrl = TextEditingController();
@@ -321,9 +266,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
     Wallet? toWallet;
 
     showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      isScrollControlled: true,
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return StatefulBuilder(
@@ -333,17 +276,14 @@ class _WalletsScreenState extends State<WalletsScreen> {
               child: Form(
                 key: formKey,
                 child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     const Text('تحويل بين المحافظ', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 4),
                     Text('من: ${fromWallet.name}', style: const TextStyle(color: Colors.white54, fontSize: 13)),
                     const SizedBox(height: 16),
-                    
                     DropdownButtonFormField<Wallet>(
-                      dropdownColor: cardColor,
-                      style: const TextStyle(color: Colors.white),
+                      dropdownColor: cardColor, style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(labelText: 'إلى محفظة', labelStyle: TextStyle(color: gold)),
                       items: AppData.wallets.where((w) => w.id != fromWallet.id).map((w) {
                         return DropdownMenuItem(value: w, child: Text('${w.name} ${w.phone.isNotEmpty ? "(${w.phone})" : ""}'));
@@ -352,54 +292,31 @@ class _WalletsScreenState extends State<WalletsScreen> {
                       validator: (val) => val == null ? 'اختر محفظة' : null,
                     ),
                     const SizedBox(height: 8),
-                    
                     TextFormField(
-                      controller: amountCtrl,
-                      keyboardType: TextInputType.number,
-                      autofocus: true,
+                      controller: amountCtrl, keyboardType: TextInputType.number, autofocus: true,
                       style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(labelText: 'المبلغ', labelStyle: TextStyle(color: gold)),
-                      validator: (val) {
-                        if (val == null || val.isEmpty) return 'اكتب المبلغ';
-                        final amt = double.tryParse(val);
-                        if (amt == null || amt <= 0) return 'مبلغ غير صحيح';
-                        return null;
-                      },
+                      validator: (val) => (val == null || val.isEmpty || double.tryParse(val)! <= 0) ? 'مبلغ غير صحيح' : null,
                     ),
-                    
-                    TextFormField(
-                      controller: feeCtrl,
-                      keyboardType: TextInputType.number,
-                      style: const TextStyle(color: Colors.white),
-                      decoration: const InputDecoration(labelText: 'العمولة (اختياري)', labelStyle: TextStyle(color: gold)),
-                    ),
-                    
+                    TextFormField(controller: feeCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'العمولة (اختياري)', labelStyle: TextStyle(color: gold))),
                     const SizedBox(height: 20),
                     SizedBox(
-                      width: double.infinity,
-                      height: 50,
+                      width: double.infinity, height: 50,
                       child: ElevatedButton(
                         style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                         onPressed: () async {
                           FocusScope.of(context).unfocus();
                           if (!formKey.currentState!.validate()) return;
                           
-                          double amount = double.parse(amountCtrl.text);
-                          double fee = double.tryParse(feeCtrl.text) ?? 0;
+                          String? err = AppData.transfer(fromWallet.id, toWallet!.id, double.parse(amountCtrl.text), double.tryParse(feeCtrl.text) ?? 0, "تحويل إلى ${toWallet!.name}");
                           
-                          // خصم من المحفظة الأولى
-                          String? err1 = AppData.addOp(fromWallet.id, false, amount, fee, "تحويل إلى ${toWallet!.name}", toWallet!.phone);
-                          if (err1 != null) {
-                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err1), backgroundColor: Colors.red));
-                            return;
+                          if (err != null) {
+                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err), backgroundColor: Colors.red));
+                          } else {
+                            if (context.mounted) Navigator.pop(context);
+                            setState(() {});
+                            HapticFeedback.heavyImpact();
                           }
-
-                          // إضافة للمحفظة التانية
-                          AppData.addOp(toWallet!.id, true, amount, 0, "تحويل من ${fromWallet.name}", fromWallet.phone);
-
-                          if (context.mounted) Navigator.pop(context);
-                          setState(() {});
-                          HapticFeedback.heavyImpact();
                         },
                         child: const Text('تأكيد التحويل', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
                       ),
@@ -415,7 +332,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 5. نافذة التعديل =================
   void _showEditWalletSheet(BuildContext context, Wallet wallet) {
     final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController(text: wallet.name);
@@ -423,9 +339,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
     final limitCtrl = TextEditingController(text: wallet.limit.toInt().toString());
 
     showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      isScrollControlled: true,
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return Padding(
@@ -433,33 +347,56 @@ class _WalletsScreenState extends State<WalletsScreen> {
           child: Form(
             key: formKey,
             child: Column(
-              mainAxisSize: MainAxisSize.min,
-              crossAxisAlignment: CrossAxisAlignment.start,
+              mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Text('تعديل المحفظة', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                  children: [
+                    const Text('تعديل المحفظة', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                    IconButton(
+                      icon: const Icon(Icons.delete_outline, color: Colors.redAccent),
+                      onPressed: () async {
+                        bool confirm = await showDialog(
+                          context: context,
+                          builder: (c) => AlertDialog(
+                            backgroundColor: cardColor,
+                            title: const Text('تأكيد الحذف', style: TextStyle(color: Colors.white)),
+                            content: const Text('هل أنت متأكد من حذف هذه المحفظة؟ العمليات المسجلة عليها لن تحذف.', style: TextStyle(color: Colors.white70)),
+                            actions: [
+                              TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('إلغاء', style: TextStyle(color: Colors.grey))),
+                              TextButton(onPressed: () => Navigator.pop(c, true), child: const Text('حذف', style: TextStyle(color: Colors.redAccent))),
+                            ],
+                          ),
+                        );
+                        if (confirm) {
+                          await AppData.deleteWallet(wallet.id); 
+                          if (context.mounted) {
+                            Navigator.pop(context);
+                            setState(() {});
+                          }
+                        }
+                      },
+                    )
+                  ],
+                ),
                 const SizedBox(height: 16),
-                
                 TextFormField(
-                  controller: nameCtrl, 
-                  style: const TextStyle(color: Colors.white), 
+                  controller: nameCtrl, style: const TextStyle(color: Colors.white), 
                   decoration: const InputDecoration(labelText: 'اسم المحفظة', labelStyle: TextStyle(color: gold)),
                   validator: (val) => val!.isEmpty ? 'الاسم مطلوب' : null,
                 ),
-                
+                TextFormField(controller: phoneCtrl, keyboardType: TextInputType.phone, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'رقم المحفظة', labelStyle: TextStyle(color: gold))),
                 TextFormField(
-                  controller: phoneCtrl, 
-                  keyboardType: TextInputType.phone, 
+                  controller: limitCtrl, keyboardType: TextInputType.number, 
                   style: const TextStyle(color: Colors.white), 
-                  decoration: const InputDecoration(labelText: 'رقم المحفظة', labelStyle: TextStyle(color: gold))
+                  decoration: const InputDecoration(labelText: 'الليمت الشهري', labelStyle: TextStyle(color: gold)),
+                  validator: (val) {
+                    if (val == null || val.isEmpty) return null;
+                    final newLimit = double.tryParse(val) ?? 0;
+                    if (newLimit > 0 && newLimit < wallet.used) return 'الليمت لا يقل عن المستخدم (${wallet.used.toInt()})';
+                    return null;
+                  },
                 ),
-                
-                TextFormField(
-                  controller: limitCtrl, 
-                  keyboardType: TextInputType.number, 
-                  style: const TextStyle(color: Colors.white), 
-                  decoration: const InputDecoration(labelText: 'الليمت الشهري', labelStyle: TextStyle(color: gold))
-                ),
-                
                 const SizedBox(height: 20),
                 SizedBox(
                   width: double.infinity, height: 50,
@@ -488,19 +425,14 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 6. نافذة كشف الحساب =================
   void _showStatementSheet(BuildContext context, Wallet wallet) {
     final ops = AppData.walletOps.where((op) => op.walletId == wallet.id).toList();
-
     showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      isScrollControlled: true,
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return Container(
-          height: MediaQuery.of(context).size.height * 0.75,
-          padding: const EdgeInsets.all(16),
+          height: MediaQuery.of(context).size.height * 0.75, padding: const EdgeInsets.all(16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -523,13 +455,9 @@ class _WalletsScreenState extends State<WalletsScreen> {
                             title: Text(op.note.isEmpty ? (op.isIn ? 'وارد' : 'صادر') : op.note, style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
                             subtitle: Text('${op.date} • ${op.time} • #${op.opNumber}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
                             trailing: Column(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              crossAxisAlignment: CrossAxisAlignment.end,
+                              mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
-                                Text(
-                                  AppData.hideBalances ? '****' : '${op.isIn ? '+' : '-'}${op.total.toInt()} ج',
-                                  style: TextStyle(color: op.isIn ? Colors.greenAccent : Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 15),
-                                ),
+                                Text(AppData.hideBalances ? '****' : '${op.isIn ? '+' : '-'}${op.total.toInt()} ج', style: TextStyle(color: op.isIn ? Colors.greenAccent : Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 15)),
                                 if (op.fee > 0) Text('عمولة: ${op.fee.toInt()}', style: const TextStyle(color: Colors.white38, fontSize: 10)),
                               ],
                             ),
@@ -544,7 +472,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
     );
   }
 
-  // ================= 7. نافذة إضافة محفظة =================
   void _showAddWalletSheet(BuildContext context) {
     final formKey = GlobalKey<FormState>();
     final nameCtrl = TextEditingController();
@@ -553,9 +480,7 @@ class _WalletsScreenState extends State<WalletsScreen> {
     String selectedType = 'فودافون كاش';
 
     showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      isScrollControlled: true,
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return StatefulBuilder(
@@ -569,37 +494,19 @@ class _WalletsScreenState extends State<WalletsScreen> {
                   children: [
                     const Text('إضافة محفظة جديدة', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 16),
-                    
                     DropdownButtonFormField<String>(
-                      value: selectedType,
-                      dropdownColor: cardColor,
-                      style: const TextStyle(color: Colors.white),
+                      value: selectedType, dropdownColor: cardColor, style: const TextStyle(color: Colors.white),
                       decoration: const InputDecoration(labelText: 'نوع المحفظة', labelStyle: TextStyle(color: gold)),
                       items: ['فودافون كاش', 'انستا باي', 'فوري كاش أوت', 'ماي فوري'].map((e) => DropdownMenuItem(value: e, child: Text(e))).toList(),
                       onChanged: (v) => setModalState(() => selectedType = v!),
                     ),
-                    
                     TextFormField(
-                      controller: nameCtrl, 
-                      style: const TextStyle(color: Colors.white), 
+                      controller: nameCtrl, style: const TextStyle(color: Colors.white), 
                       decoration: const InputDecoration(labelText: 'اسم المحفظة (مثلاً: فودافون 1)', labelStyle: TextStyle(color: gold)),
                       validator: (val) => val!.isEmpty ? 'الاسم مطلوب' : null,
                     ),
-                    
-                    TextFormField(
-                      controller: phoneCtrl, 
-                      keyboardType: TextInputType.phone, 
-                      style: const TextStyle(color: Colors.white), 
-                      decoration: const InputDecoration(labelText: 'رقم المحفظة', labelStyle: TextStyle(color: gold))
-                    ),
-                    
-                    TextFormField(
-                      controller: balanceCtrl, 
-                      keyboardType: TextInputType.number, 
-                      style: const TextStyle(color: Colors.white), 
-                      decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي', labelStyle: TextStyle(color: gold))
-                    ),
-                    
+                    TextFormField(controller: phoneCtrl, keyboardType: TextInputType.phone, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'رقم المحفظة', labelStyle: TextStyle(color: gold))),
+                    TextFormField(controller: balanceCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي', labelStyle: TextStyle(color: gold))),
                     const SizedBox(height: 20),
                     SizedBox(
                       width: double.infinity, height: 50,
@@ -608,7 +515,6 @@ class _WalletsScreenState extends State<WalletsScreen> {
                         onPressed: () async {
                           FocusScope.of(context).unfocus();
                           if (!formKey.currentState!.validate()) return;
-                          
                           await AppData.addWallet(nameCtrl.text, selectedType, phoneCtrl.text, double.tryParse(balanceCtrl.text) ?? 0);
                           if (context.mounted) Navigator.pop(context);
                           setState(() {});
