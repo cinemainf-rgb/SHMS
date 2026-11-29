@@ -24,7 +24,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
   bool _isLoadingData = true;
   bool _successGlow = false;
   Timer? _idleTimer;
-  String _message = "جاري التحميل...";
+  String _message = "";
   int _wrongTries = 0;
   int _lockSecondsLeft = 0;
   Timer? _lockTimer;
@@ -62,7 +62,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
     if (_isSettingPin) return;
     _idleTimer = Timer(const Duration(seconds: 15), () {
       if (mounted && pin.isNotEmpty && !_isLoading) {
-        setState(() { pin = ""; _message = "ادخل الرقم السري أو استخدم البصمة"; });
+        setState(() { pin = ""; _message = ""; });
       }
     });
   }
@@ -103,11 +103,11 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
       _isLoadingData = false;
       if (saved == null || saved.isEmpty) {
         _isSettingPin = true;
-        _message = "قم بإنشاء رقم سري مكون من 4 أرقام";
+        _message = "اختار رقم سري";
       } else {
         _savedPinHash = saved;
         _isSettingPin = false;
-        _message = "ادخل الرقم السري أو استخدم البصمة";
+        _message = "";
       }
     });
     if (lockedUntil > nowMs) {
@@ -167,7 +167,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
           _wrongTries = 0;
           _lockSecondsLeft = 0;
           _successGlow = false;
-          _message = "قم بإنشاء رقم سري مكون من 4 أرقام";
+          _message = "اختار رقم سري";
         });
       }
     } catch (_) {}
@@ -197,7 +197,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
           _message = "تم القفل - حاول بعد $_lockSecondsLeft ثانية";
         } else {
           _wrongTries = 0;
-          _message = _isSettingPin ? "قم بإنشاء رقم سري مكون من 4 أرقام" : "ادخل الرقم السري أو استخدم البصمة";
+          _message = _isSettingPin ? "اختار رقم سري" : "";
           t.cancel();
         }
       });
@@ -226,9 +226,9 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
       setState(() {
         pin += t;
         if (_isSettingPin) {
-          _message = _isConfirmStep ? "أعد إدخال الرقم السري للتأكيد" : "قم بإنشاء رقم سري مكون من 4 أرقام";
+          _message = _isConfirmStep ? "أعد الرقم للتأكيد" : "اختار رقم سري";
         } else {
-          _message = "جاري التحقق...";
+          _message = "";
         }
       });
     }
@@ -236,7 +236,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
       if (_isSettingPin) {
         if (!_isConfirmStep) {
           _firstPin = pin;
-          setState(() { pin = ""; _isConfirmStep = true; _message = "أعد إدخال الرقم السري للتأكيد"; });
+          setState(() { pin = ""; _isConfirmStep = true; _message = "أعد الرقم للتأكيد"; });
         } else {
           if (pin == _firstPin) {
             _savePin(pin).then((_) { _showSuccessThenGo(); });
@@ -244,7 +244,7 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
             setState(() { _wrong = true; _message = "الرقمين مش زي بعض - حاول تاني"; });
             _doShake();
             Future.delayed(const Duration(milliseconds: 500), () {
-              if (mounted) setState(() { pin = ""; _wrong = false; _isConfirmStep = false; _message = "قم بإنشاء رقم سري مكون من 4 أرقام"; });
+              if (mounted) setState(() { pin = ""; _wrong = false; _isConfirmStep = false; _message = "اختار رقم سري"; });
             });
           }
         }
@@ -334,8 +334,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                         const SizedBox(width: 14),
                         Column(crossAxisAlignment: CrossAxisAlignment.center, children: [
                           const Text('FAZLAKA PAY', style: TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.w900, letterSpacing: 1.5)),
-                          const SizedBox(height: 4),
-                          const Text('إدارة المحل والمحاسبة', style: TextStyle(color: gold, fontSize: 13, fontWeight: FontWeight.w800, letterSpacing: 0.5)),
                           const SizedBox(height: 3),
                           const Text('م. شعبان محمد صادق', style: TextStyle(color: Color(0xBFFFFFFF), fontSize: 11, fontWeight: FontWeight.w600)),
                         ]),
@@ -344,10 +342,6 @@ class _LockScreenState extends State<LockScreen> with TickerProviderStateMixin, 
                     _isLoadingData
                       ? const CircularProgressIndicator(color: gold)
                       : Column(children: [
-                          if (_isSettingPin) ...[
-                            const Text("مرحباً بك في Fazlaka Pay", style: TextStyle(color: Colors.white, fontSize: 15, fontWeight: FontWeight.w800)),
-                            const SizedBox(height: 4),
-                          ],
                           AnimatedBuilder(
                             animation: _shakeAnim,
                             builder: (context, child) {
