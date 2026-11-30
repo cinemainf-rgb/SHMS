@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:mobile_scanner/mobile_scanner.dart'; // مكتبة الكاميرا
+import 'package:mobile_scanner/mobile_scanner.dart';
 import '../data/app_data.dart';
+import 'package:fazlaka_pay/stock/stock_screen.dart' show BarcodeScannerScreen; // استدعاء شاشة الكاميرا من المخزون
 
 class SalesScreen extends StatefulWidget {
   const SalesScreen({super.key});
@@ -34,16 +35,14 @@ class _SalesScreenState extends State<SalesScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final items = AppData.stock.where((e) => e.name.toLowerCase().contains(search.toLowerCase())).toList();
+    final items = AppData.stock.where((e) => e.name.toLowerCase().contains(search.toLowerCase()) || e.barcode.contains(search)).toList();
 
     return Scaffold(
       backgroundColor: bgColor,
       appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
+        backgroundColor: Colors.transparent, elevation: 0,
         title: const Text('المبيعات (الكاشير)', style: TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 22)),
-        centerTitle: true,
-        iconTheme: const IconThemeData(color: gold),
+        centerTitle: true, iconTheme: const IconThemeData(color: gold),
       ),
       body: Column(
         children: [
@@ -52,11 +51,8 @@ class _SalesScreenState extends State<SalesScreen> {
             child: items.isEmpty
                 ? const Center(child: Text('مفيش منتجات مطابقة', style: TextStyle(color: Colors.white54)))
                 : ListView.builder(
-                    padding: const EdgeInsets.all(16),
-                    itemCount: items.length,
-                    itemBuilder: (context, index) {
-                      return _buildProductCard(items[index]);
-                    },
+                    padding: const EdgeInsets.all(16), itemCount: items.length,
+                    itemBuilder: (context, index) => _buildProductCard(items[index]),
                   ),
           ),
           if (cart.isNotEmpty) _buildBottomCartBar(),
@@ -72,32 +68,20 @@ class _SalesScreenState extends State<SalesScreen> {
         children: [
           Expanded(
             child: TextField(
-              controller: _searchController,
-              onChanged: (v) => setState(() => search = v),
-              style: const TextStyle(color: Colors.white),
+              controller: _searchController, onChanged: (v) => setState(() => search = v), style: const TextStyle(color: Colors.white),
               decoration: InputDecoration(
-                hintText: 'ابحث بالاسم أو امسح الباركود...',
-                hintStyle: const TextStyle(color: Colors.white38, fontSize: 14),
-                prefixIcon: const Icon(Icons.search, color: Colors.white54),
-                filled: true,
-                fillColor: cardColor,
+                hintText: 'ابحث بالاسم أو امسح الباركود...', hintStyle: const TextStyle(color: Colors.white38, fontSize: 14),
+                prefixIcon: const Icon(Icons.search, color: Colors.white54), filled: true, fillColor: cardColor,
                 border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
               ),
             ),
           ),
           const SizedBox(width: 12),
-          
-          // 🌟 1. زرار الكاميرا (بقى شغال بجد)
           InkWell(
-            onTap: _scanBarcode, // بينادي على دالة التصوير
-            borderRadius: BorderRadius.circular(12),
+            onTap: _scanBarcode, borderRadius: BorderRadius.circular(12),
             child: Container(
               height: 50, width: 50,
-              decoration: BoxDecoration(
-                color: gold,
-                borderRadius: BorderRadius.circular(12),
-                boxShadow: [BoxShadow(color: gold.withOpacity(0.3), blurRadius: 8)],
-              ),
+              decoration: BoxDecoration(color: gold, borderRadius: BorderRadius.circular(12), boxShadow: [BoxShadow(color: gold.withOpacity(0.3), blurRadius: 8)]),
               child: const Icon(Icons.qr_code_scanner, color: bgColor, size: 28),
             ),
           )
@@ -106,34 +90,24 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
-  // 🌟 2. دالة فتح الكاميرا
   void _scanBarcode() async {
-    // بنفتح شاشة الكاميرا ونستنى ترجع بالنتيجة
-    final String? scannedCode = await Navigator.push(
-      context,
-      MaterialPageRoute(builder: (context) => const BarcodeScannerScreen()),
-    );
+    // بنفتح شاشة الكاميرا اللي عملناها في ملف المخزون
+    final String? scannedCode = await Navigator.push(context, MaterialPageRoute(builder: (c) => const BarcodeScannerScreen()));
 
     if (scannedCode != null && mounted) {
-      // لو رجع بكود، بندور عليه في المخزون
-      // (ملاحظة: هنا بندور بالـ ID أو الاسم، لأن كلاس StockItem مفيهوش حقل باركود حالياً)
       try {
-        final item = AppData.stock.firstWhere(
-          (e) => e.id == scannedCode || e.name == scannedCode,
-        );
+        // 🌟 هنا بقى بندور على الباركود الحقيقي
+        final item = AppData.stock.firstWhere((e) => e.barcode == scannedCode);
 
         if (item.qty > 0) {
-          setState(() {
-            cart[item.id] = (cart[item.id] ?? 0) + 1;
-          });
+          setState(() { cart[item.id] = (cart[item.id] ?? 0) + 1; });
           HapticFeedback.lightImpact();
           ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم إضافة ${item.name}'), backgroundColor: Colors.green));
         } else {
           ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('المنتج ده خلص من المخزون!'), backgroundColor: Colors.red));
         }
       } catch (e) {
-        // لو ملاقاش المنتج
-        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('المنتج مش موجود في المخزون!'), backgroundColor: Colors.red));
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الباركود ده مش موجود في المخزون!'), backgroundColor: Colors.red));
         HapticFeedback.heavyImpact();
       }
     }
@@ -143,55 +117,45 @@ class _SalesScreenState extends State<SalesScreen> {
     int inCart = cart[item.id] ?? 0;
 
     return Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(12),
+      margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: BorderRadius.circular(16),
+        color: cardColor, borderRadius: BorderRadius.circular(16),
         border: Border.all(color: item.qty <= 2 ? Colors.redAccent.withOpacity(0.3) : Colors.white.withOpacity(0.05)),
       ),
       child: Row(
         children: [
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
-                const SizedBox(height: 4),
-                Text('السعر: ${item.sellPrice.toInt()} ج', style: const TextStyle(color: goldLight, fontSize: 14, fontWeight: FontWeight.bold)),
-                Text('المتاح: ${item.qty} قطعة', style: TextStyle(color: item.qty <= 2 ? Colors.redAccent : Colors.white54, fontSize: 12)),
-              ],
-            ),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(item.name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 4),
+              Text('السعر: ${item.sellPrice.toInt()} ج', style: const TextStyle(color: goldLight, fontSize: 14, fontWeight: FontWeight.bold)),
+              Text('المتاح: ${item.qty} قطعة', style: TextStyle(color: item.qty <= 2 ? Colors.redAccent : Colors.white54, fontSize: 12)),
+            ]),
           ),
           if (inCart == 0)
             IconButton(
               icon: const Icon(Icons.add_shopping_cart, color: gold, size: 28),
               onPressed: () {
                 if (item.qty > 0) {
-                  HapticFeedback.lightImpact();
-                  setState(() => cart[item.id] = 1);
+                  HapticFeedback.lightImpact(); setState(() => cart[item.id] = 1);
                 } else {
                   ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('الكمية غير متوفرة'), backgroundColor: Colors.red));
                 }
               },
             )
           else
-            Row(
-              children: [
-                IconButton(icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent), onPressed: () {
-                  setState(() {
-                    if (cart[item.id]! > 1) cart[item.id] = cart[item.id]! - 1;
-                    else cart.remove(item.id);
-                  });
-                }),
-                Text('$inCart', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                IconButton(icon: const Icon(Icons.add_circle_outline, color: Colors.greenAccent), onPressed: () {
-                  if (inCart < item.qty) {
-                    setState(() => cart[item.id] = cart[item.id]! + 1);
-                  }
-                }),
-              ],
-            )
+            Row(children: [
+              IconButton(icon: const Icon(Icons.remove_circle_outline, color: Colors.redAccent), onPressed: () {
+                setState(() {
+                  if (cart[item.id]! > 1) cart[item.id] = cart[item.id]! - 1;
+                  else cart.remove(item.id);
+                });
+              }),
+              Text('$inCart', style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+              IconButton(icon: const Icon(Icons.add_circle_outline, color: Colors.greenAccent), onPressed: () {
+                if (inCart < item.qty) setState(() => cart[item.id] = cart[item.id]! + 1);
+              }),
+            ])
         ],
       ),
     );
@@ -201,8 +165,7 @@ class _SalesScreenState extends State<SalesScreen> {
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: cardColor,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        color: cardColor, borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
         boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.5), blurRadius: 20, offset: const Offset(0, -5))],
         border: Border.all(color: gold.withOpacity(0.3)),
       ),
@@ -212,38 +175,20 @@ class _SalesScreenState extends State<SalesScreen> {
             Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(color: gold.withOpacity(0.1), shape: BoxShape.circle),
-              child: Stack(
-                clipBehavior: Clip.none,
-                children: [
-                  const Icon(Icons.shopping_cart, color: gold, size: 28),
-                  Positioned(
-                    right: -8, top: -8,
-                    child: Container(
-                      padding: const EdgeInsets.all(4),
-                      decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle),
-                      child: Text('$cartItemCount', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)),
-                    ),
-                  )
-                ],
-              ),
+              child: Stack(clipBehavior: Clip.none, children: [
+                const Icon(Icons.shopping_cart, color: gold, size: 28),
+                Positioned(right: -8, top: -8, child: Container(padding: const EdgeInsets.all(4), decoration: const BoxDecoration(color: Colors.redAccent, shape: BoxShape.circle), child: Text('$cartItemCount', style: const TextStyle(color: Colors.white, fontSize: 10, fontWeight: FontWeight.bold)))),
+              ]),
             ),
             const SizedBox(width: 16),
             Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  const Text('الإجمالي', style: TextStyle(color: Colors.white54, fontSize: 12)),
-                  Text('${cartTotal.toInt()} ج', style: const TextStyle(color: goldLight, fontSize: 20, fontWeight: FontWeight.w900)),
-                ],
-              ),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                const Text('الإجمالي', style: TextStyle(color: Colors.white54, fontSize: 12)),
+                Text('${cartTotal.toInt()} ج', style: const TextStyle(color: goldLight, fontSize: 20, fontWeight: FontWeight.w900)),
+              ]),
             ),
             ElevatedButton(
-              style: ElevatedButton.styleFrom(
-                backgroundColor: gold,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-                padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-              ),
+              style: ElevatedButton.styleFrom(backgroundColor: gold, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)), padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12)),
               onPressed: () => _showCheckoutSheet(),
               child: const Text('إتمام البيع', style: TextStyle(color: bgColor, fontWeight: FontWeight.bold, fontSize: 16)),
             )
@@ -255,9 +200,7 @@ class _SalesScreenState extends State<SalesScreen> {
 
   void _showCheckoutSheet() {
     showModalBottomSheet(
-      context: context,
-      backgroundColor: cardColor,
-      isScrollControlled: true,
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
       shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (context) {
         return StatefulBuilder(
@@ -265,8 +208,7 @@ class _SalesScreenState extends State<SalesScreen> {
             return Padding(
               padding: const EdgeInsets.all(24),
               child: Column(
-                mainAxisSize: MainAxisSize.min,
-                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   const Text('إتمام عملية البيع', style: TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
@@ -277,11 +219,7 @@ class _SalesScreenState extends State<SalesScreen> {
                     decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
                     child: DropdownButtonHideUnderline(
                       child: DropdownButton<String>(
-                        value: selectedPayTo,
-                        isExpanded: true,
-                        dropdownColor: cardColor,
-                        style: const TextStyle(color: Colors.white),
-                        icon: const Icon(Icons.keyboard_arrow_down, color: gold),
+                        value: selectedPayTo, isExpanded: true, dropdownColor: cardColor, style: const TextStyle(color: Colors.white), icon: const Icon(Icons.keyboard_arrow_down, color: gold),
                         items: [
                           const DropdownMenuItem(value: 'CASH', child: Text('الخزنة (كاش)')),
                           ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text(w.name))),
@@ -291,13 +229,10 @@ class _SalesScreenState extends State<SalesScreen> {
                     ),
                   ),
                   const SizedBox(height: 24),
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      const Text('إجمالي الفاتورة', style: TextStyle(color: Colors.white54, fontSize: 16)),
-                      Text('${cartTotal.toInt()} ج', style: TextStyle(color: goldLight, fontSize: 24, fontWeight: FontWeight.w900)),
-                    ],
-                  ),
+                  Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+                    const Text('إجمالي الفاتورة', style: TextStyle(color: Colors.white54, fontSize: 16)),
+                    Text('${cartTotal.toInt()} ج', style: TextStyle(color: goldLight, fontSize: 24, fontWeight: FontWeight.w900)),
+                  ]),
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity, height: 55,
@@ -305,16 +240,12 @@ class _SalesScreenState extends State<SalesScreen> {
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                       onPressed: () async {
                         FocusScope.of(context).unfocus();
-                        bool hasError = false;
-                        String errorMsg = '';
+                        bool hasError = false; String errorMsg = '';
                         
                         cart.forEach((id, qty) {
                           if (!hasError) {
                             String? err = AppData.sellProduct(id, qty, selectedPayTo);
-                            if (err != null) {
-                              hasError = true;
-                              errorMsg = err;
-                            }
+                            if (err != null) { hasError = true; errorMsg = err; }
                           }
                         });
 
@@ -336,56 +267,6 @@ class _SalesScreenState extends State<SalesScreen> {
           }
         );
       },
-    );
-  }
-}
-
-// =====================================================================
-// 🌟 3. شاشة الكاميرا (بتتفتح لما تدوس على زرار الباركود)
-// =====================================================================
-class BarcodeScannerScreen extends StatefulWidget {
-  const BarcodeScannerScreen({super.key});
-  @override
-  State<BarcodeScannerScreen> createState() => _BarcodeScannerScreenState();
-}
-
-class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
-  final MobileScannerController controller = MobileScannerController();
-  bool _isScanned = false;
-
-  @override
-  Widget build(BuildContext context) {
-    return Scaffold(
-      backgroundColor: Colors.black,
-      appBar: AppBar(
-        title: const Text('مسح الباركود', style: TextStyle(color: Colors.white)),
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        iconTheme: const IconThemeData(color: Colors.white),
-        actions: [
-          IconButton(
-            icon: const Icon(Icons.flash_on, color: Colors.white),
-            onPressed: () => controller.toggleTorch(),
-          ),
-        ],
-      ),
-      body: MobileScanner(
-        controller: controller,
-        onDetect: (BarcodeCapture capture) {
-          if (_isScanned) return; // عشان ميرجعش نفس الكود كذا مرة
-          
-          final List<Barcode> barcodes = capture.barcodes;
-          for (final barcode in barcodes) {
-            if (barcode.rawValue != null) {
-              _isScanned = true;
-              HapticFeedback.mediumImpact();
-              // بنرجع الكود لشاشة المبيعات
-              Navigator.pop(context, barcode.rawValue); 
-              break;
-            }
-          }
-        },
-      ),
     );
   }
 }
