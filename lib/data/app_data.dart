@@ -19,12 +19,12 @@ class Wallet {
 }
 
 class StockItem {
-  String id; String name; double buyPrice; double sellPrice; int qty;
-  StockItem({required this.id, required this.name, required this.buyPrice, required this.sellPrice, required this.qty});
+  String id; String name; double buyPrice; double sellPrice; int qty; String barcode; // <-- ضفنا الباركود هنا
+  StockItem({required this.id, required this.name, required this.buyPrice, required this.sellPrice, required this.qty, this.barcode = ''});
   double get value => buyPrice * qty;
   double get profitPerOne => sellPrice - buyPrice;
-  Map<String,dynamic> toJson() => {'id':id,'name':name,'buyPrice':buyPrice,'sellPrice':sellPrice,'qty':qty};
-  factory StockItem.fromJson(Map<String,dynamic> j) => StockItem(id:j['id'], name:j['name'], buyPrice:(j['buyPrice'] as num).toDouble(), sellPrice:(j['sellPrice'] as num).toDouble(), qty:(j['qty'] as num).toInt());
+  Map<String,dynamic> toJson() => {'id':id,'name':name,'buyPrice':buyPrice,'sellPrice':sellPrice,'qty':qty, 'barcode': barcode};
+  factory StockItem.fromJson(Map<String,dynamic> j) => StockItem(id:j['id'], name:j['name'], buyPrice:(j['buyPrice'] as num).toDouble(), sellPrice:(j['sellPrice'] as num).toDouble(), qty:(j['qty'] as num).toInt(), barcode: j['barcode'] ?? '');
 }
 
 class Debt {
@@ -131,7 +131,7 @@ class AppData {
     }
     if (o != null) walletOps = (jsonDecode(o) as List).map((e)=>WalletOp.fromJson(e)).toList();
     if (s != null) stock = (jsonDecode(s) as List).map((e)=>StockItem.fromJson(e)).toList();
-    else stock = [ StockItem(id:'s1', name:'شاحن', buyPrice:150, sellPrice:200, qty:20), StockItem(id:'s2', name:'سماعة', buyPrice:200, sellPrice:280, qty:15), StockItem(id:'s3', name:'جراب', buyPrice:100, sellPrice:150, qty:30), StockItem(id:'s4', name:'وصلة', buyPrice:100, sellPrice:140, qty:23), ];
+    else stock = [ StockItem(id:'s1', name:'شاحن', buyPrice:150, sellPrice:200, qty:20, barcode:'1001'), StockItem(id:'s2', name:'سماعة', buyPrice:200, sellPrice:280, qty:15, barcode:'1002'), StockItem(id:'s3', name:'جراب', buyPrice:100, sellPrice:150, qty:30, barcode:'1003'), StockItem(id:'s4', name:'وصلة', buyPrice:100, sellPrice:140, qty:23, barcode:'1004'), ];
     if (d != null) debts = (jsonDecode(d) as List).map((e)=>Debt.fromJson(e)).toList();
     else debts = [ Debt(id:'d1', name:'أحمد', total:500, paid:0, date:nowDate(), dueDate:nowDate(), note:'شاحن بالآجل'), Debt(id:'d2', name:'محمد', total:400, paid:0, date:nowDate(), dueDate:nowDate(), note:''), Debt(id:'d3', name:'علي', total:300, paid:0, date:nowDate(), dueDate:nowDate(), note:''), ];
     if (ex != null) expenses = (jsonDecode(ex) as List).map((e)=>Expense.fromJson(e)).toList();
@@ -223,8 +223,9 @@ class AppData {
     walletOps.removeAt(idx); await save();
   }
 
-  static Future<void> addStock(String name, double buy, double sell, int qty) async { stock.add(StockItem(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, buyPrice:buy, sellPrice:sell, qty:qty)); await save(); }
-  static Future<void> editStock(String id, String name, double buy, double sell, int qty) async { final i = stock.indexWhere((e)=>e.id==id); if (i!=-1) { stock[i] = StockItem(id:id, name:name, buyPrice:buy, sellPrice:sell, qty:qty); await save(); } }
+  // تم تحديث الدوال دي عشان تستقبل الباركود
+  static Future<void> addStock(String name, double buy, double sell, int qty, [String barcode = '']) async { stock.add(StockItem(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, buyPrice:buy, sellPrice:sell, qty:qty, barcode: barcode)); await save(); }
+  static Future<void> editStock(String id, String name, double buy, double sell, int qty, [String barcode = '']) async { final i = stock.indexWhere((e)=>e.id==id); if (i!=-1) { stock[i] = StockItem(id:id, name:name, buyPrice:buy, sellPrice:sell, qty:qty, barcode: barcode); await save(); } }
   static Future<void> deleteStock(String id) async { stock.removeWhere((e)=>e.id==id); await save(); }
 
   static Future<void> addDebt(String name, double total, String dueDate, String note) async { debts.add(Debt(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, total:total, paid:0, date:nowDate(), dueDate:dueDate, note:note)); await save(); }
