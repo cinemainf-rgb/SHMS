@@ -50,6 +50,11 @@ class _MoreScreenState extends State<MoreScreen> {
             icon: AppData.hideBalances ? Icons.visibility_off : Icons.visibility,
             title: 'إخفاء الأرقام',
             subtitle: 'إخفاء جميع الأرصدة في التطبيق',
+            onTap: () async {
+              setState(() => AppData.hideBalances = !AppData.hideBalances);
+              final prefs = await SharedPreferences.getInstance();
+              await prefs.setBool('hide_balances', AppData.hideBalances);
+            },
             trailing: Switch(
               value: AppData.hideBalances,
               activeColor: gold,
@@ -79,7 +84,7 @@ class _MoreScreenState extends State<MoreScreen> {
             icon: Icons.info_outline,
             title: 'FAZLAKA PAY v1.0.0',
             subtitle: 'تطوير: م. شعبان محمد صادق',
-            onTap: () {},
+            onTap: () {}, // هنا ضفنا onTap عشان يرضي الكومبايلر
           ),
           const SizedBox(height: 40),
         ],
@@ -87,7 +92,6 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  // ================= 1. كارت البروفايل =================
   Widget _buildProfileCard() {
     return Container(
       width: double.infinity,
@@ -122,8 +126,8 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  // ================= 2. عنصر القائمة =================
-  Widget _buildMenuTile({required IconData icon, required String title, required String subtitle, Widget? trailing, required VoidCallback onTap}) {
+  // ضفنا علامة استفهام (?) جنب VoidCallback عشان نخليها اختيارية 
+  Widget _buildMenuTile({required IconData icon, required String title, required String subtitle, Widget? trailing, VoidCallback? onTap}) {
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       decoration: BoxDecoration(color: cardColor, borderRadius: BorderRadius.circular(16), border: Border.all(color: Colors.white.withOpacity(0.05))),
@@ -142,12 +146,10 @@ class _MoreScreenState extends State<MoreScreen> {
     );
   }
 
-  // ================= 3. نافذة إغلاق اليوم (تسوية الخزنة) =================
   void _showDailyClosingSheet(BuildContext context) {
     final formKey = GlobalKey<FormState>();
     final actualCashCtrl = TextEditingController();
 
-    // المتوقع هو اللي في الخزنة (كاش)
     double expectedCash = AppData.cash;
 
     showModalBottomSheet(
@@ -201,9 +203,8 @@ class _MoreScreenState extends State<MoreScreen> {
                       double actual = double.parse(actualCashCtrl.text);
                       double diff = actual - expectedCash;
 
-                      Navigator.pop(context); // قفل النافذة
+                      Navigator.pop(context);
 
-                      // عرض النتيجة في Dialog
                       showDialog(
                         context: context,
                         builder: (c) => AlertDialog(
@@ -226,7 +227,6 @@ class _MoreScreenState extends State<MoreScreen> {
                             TextButton(
                               onPressed: () {
                                 Navigator.pop(c);
-                                // لو عايز تعدل رصيد الخزنة للكاش الفعلي تلقائياً:
                                 if (diff != 0) {
                                   AppData.cash = actual;
                                   AppData.save();
