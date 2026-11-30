@@ -19,7 +19,7 @@ class Wallet {
 }
 
 class StockItem {
-  String id; String name; double buyPrice; double sellPrice; int qty; String barcode; // <-- ضفنا الباركود هنا
+  String id; String name; double buyPrice; double sellPrice; int qty; String barcode;
   StockItem({required this.id, required this.name, required this.buyPrice, required this.sellPrice, required this.qty, this.barcode = ''});
   double get value => buyPrice * qty;
   double get profitPerOne => sellPrice - buyPrice;
@@ -76,7 +76,7 @@ class Sale {
 class Op { String title; double amount; String time; String date; Op(this.title, this.amount, this.time, this.date); }
 
 class AppData {
-  static double cash = 8500;
+  static double cash = 0;
   static bool hideBalances = false;
   static List<Wallet> wallets = [];
   static List<WalletOp> walletOps = [];
@@ -115,31 +115,19 @@ class AppData {
     if (c != null) cash = c; if (ln != null) lastOpNumber = ln;
     if (w != null) wallets = (jsonDecode(w) as List).map((e)=>Wallet.fromJson(e)).toList();
     else {
-      final mk = currentMonthKey();
-      wallets = [
-        Wallet(id:'w1', name:'انستا باي', type:'انستا باي', phone:'01016620065', balance:8000, limit:400000, used:0, monthKey:mk),
-        Wallet(id:'w2', name:'فودافون كاش', type:'فودافون كاش', phone:'01016620065', balance:12000, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w3', name:'فودافون كاش', type:'فودافون كاش', phone:'01141418040', balance:0, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w4', name:'فودافون كاش', type:'فودافون كاش', phone:'01061936545', balance:0, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w5', name:'فودافون كاش', type:'فودافون كاش', phone:'01035221719', balance:0, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w6', name:'فودافون كاش', type:'فودافون كاش', phone:'01039731732', balance:0, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w7', name:'فودافون كاش', type:'فودافون كاش', phone:'01008967106', balance:0, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w8', name:'فودافون كاش', type:'فودافون كاش', phone:'01004543827', balance:0, limit:200000, used:0, monthKey:mk),
-        Wallet(id:'w9', name:'فوري كاش أوت', type:'فوري كاش أوت', phone:'', balance:0, limit:0, used:0, monthKey:mk),
-        Wallet(id:'w10', name:'ماي فوري', type:'ماي فوري', phone:'', balance:0, limit:0, used:0, monthKey:mk),
-      ];
+      wallets = [];
     }
     if (o != null) walletOps = (jsonDecode(o) as List).map((e)=>WalletOp.fromJson(e)).toList();
     if (s != null) stock = (jsonDecode(s) as List).map((e)=>StockItem.fromJson(e)).toList();
-    else stock = [ StockItem(id:'s1', name:'شاحن', buyPrice:150, sellPrice:200, qty:20, barcode:'1001'), StockItem(id:'s2', name:'سماعة', buyPrice:200, sellPrice:280, qty:15, barcode:'1002'), StockItem(id:'s3', name:'جراب', buyPrice:100, sellPrice:150, qty:30, barcode:'1003'), StockItem(id:'s4', name:'وصلة', buyPrice:100, sellPrice:140, qty:23, barcode:'1004'), ];
+    else stock = [];
     if (d != null) debts = (jsonDecode(d) as List).map((e)=>Debt.fromJson(e)).toList();
-    else debts = [ Debt(id:'d1', name:'أحمد', total:500, paid:0, date:nowDate(), dueDate:nowDate(), note:'شاحن بالآجل'), Debt(id:'d2', name:'محمد', total:400, paid:0, date:nowDate(), dueDate:nowDate(), note:''), Debt(id:'d3', name:'علي', total:300, paid:0, date:nowDate(), dueDate:nowDate(), note:''), ];
+    else debts = [];
     if (ex != null) expenses = (jsonDecode(ex) as List).map((e)=>Expense.fromJson(e)).toList();
-    else expenses = [ Expense(id:'e1', type:'كهرباء', amount:150, date:nowDate(), time:nowTime(), note:'', payFrom:'CASH'), Expense(id:'e2', type:'شحن بضاعة', amount:120, date:nowDate(), time:nowTime(), note:'', payFrom:'CASH'), Expense(id:'e3', type:'نظافة', amount:80, date:nowDate(), time:nowTime(), note:'', payFrom:'CASH'), ];
+    else expenses = [];
     if (m != null) maintenances = (jsonDecode(m) as List).map((e)=>MaintenanceItem.fromJson(e)).toList();
-    else maintenances = [ MaintenanceItem(id:'m1', device:'مكنة مصاري', owner:'', problem:'تصليح مكنة', cost:200, paid:0, status:'في الانتظار', date:nowDate()), ];
+    else maintenances = [];
     if (mc != null) machines = (jsonDecode(mc) as List).map((e)=>Machine.fromJson(e)).toList();
-    else machines = [ Machine(id:'mc1', name:'فوري', balance:0, totalCommission:0), Machine(id:'mc2', name:'أمان', balance:0, totalCommission:0), Machine(id:'mc3', name:'مصاري', balance:0, totalCommission:0), Machine(id:'mc4', name:'بي', balance:0, totalCommission:0), ];
+    else machines = [];
     if (mo != null) machineOps = (jsonDecode(mo) as List).map((e)=>MachineOp.fromJson(e)).toList();
     if (sa != null) sales = (jsonDecode(sa) as List).map((e)=>Sale.fromJson(e)).toList();
     bool changed = false;
@@ -223,7 +211,6 @@ class AppData {
     walletOps.removeAt(idx); await save();
   }
 
-  // تم تحديث الدوال دي عشان تستقبل الباركود
   static Future<void> addStock(String name, double buy, double sell, int qty, [String barcode = '']) async { stock.add(StockItem(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, buyPrice:buy, sellPrice:sell, qty:qty, barcode: barcode)); await save(); }
   static Future<void> editStock(String id, String name, double buy, double sell, int qty, [String barcode = '']) async { final i = stock.indexWhere((e)=>e.id==id); if (i!=-1) { stock[i] = StockItem(id:id, name:name, buyPrice:buy, sellPrice:sell, qty:qty, barcode: barcode); await save(); } }
   static Future<void> deleteStock(String id) async { stock.removeWhere((e)=>e.id==id); await save(); }
