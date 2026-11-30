@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:mobile_scanner/mobile_scanner.dart'; // مكتبة الكاميرا
 import '../data/app_data.dart';
 
 class SalesScreen extends StatefulWidget {
@@ -17,11 +18,9 @@ class _SalesScreenState extends State<SalesScreen> {
   String search = "";
   final TextEditingController _searchController = TextEditingController();
 
-  // السلة: بتحفظ ID المنتج والكمية
   Map<String, int> cart = {};
   String selectedPayTo = 'CASH'; 
 
-  // إجمالي السلة
   double get cartTotal {
     double total = 0;
     cart.forEach((id, qty) {
@@ -31,7 +30,6 @@ class _SalesScreenState extends State<SalesScreen> {
     return total;
   }
 
-  // إجمالي عدد القطع
   int get cartItemCount => cart.values.fold(0, (a, b) => a + b);
 
   @override
@@ -61,14 +59,12 @@ class _SalesScreenState extends State<SalesScreen> {
                     },
                   ),
           ),
-          // شريط السلة السفلي (بيظهر لو في منتجات)
           if (cart.isNotEmpty) _buildBottomCartBar(),
         ],
       ),
     );
   }
 
-  // ================= 1. شريط البحث والكاميرا =================
   Widget _buildSearchAndCameraBar() {
     return Padding(
       padding: const EdgeInsets.all(16),
@@ -90,14 +86,10 @@ class _SalesScreenState extends State<SalesScreen> {
             ),
           ),
           const SizedBox(width: 12),
-          // زرار الكاميرا (الباركود)
+          
+          // 🌟 1. زرار الكاميرا (بقى شغال بجد)
           InkWell(
-            onTap: () {
-              // هنا هتستدعي شاشة الكاميرا لما تضيف مكتبة mobile_scanner
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(content: Text('ميزة تصوير الباركود - جاري تفعيلها')), 
-              );
-            },
+            onTap: _scanBarcode, // بينادي على دالة التصوير
             borderRadius: BorderRadius.circular(12),
             child: Container(
               height: 50, width: 50,
@@ -114,7 +106,39 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
-  // ================= 2. كارت المنتج للبيع =================
+  // 🌟 2. دالة فتح الكاميرا
+  void _scanBarcode() async {
+    // بنفتح شاشة الكاميرا ونستنى ترجع بالنتيجة
+    final String? scannedCode = await Navigator.push(
+      context,
+      MaterialPageRoute(builder: (context) => const BarcodeScannerScreen()),
+    );
+
+    if (scannedCode != null && mounted) {
+      // لو رجع بكود، بندور عليه في المخزون
+      // (ملاحظة: هنا بندور بالـ ID أو الاسم، لأن كلاس StockItem مفيهوش حقل باركود حالياً)
+      try {
+        final item = AppData.stock.firstWhere(
+          (e) => e.id == scannedCode || e.name == scannedCode,
+        );
+
+        if (item.qty > 0) {
+          setState(() {
+            cart[item.id] = (cart[item.id] ?? 0) + 1;
+          });
+          HapticFeedback.lightImpact();
+          ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('تم إضافة ${item.name}'), backgroundColor: Colors.green));
+        } else {
+          ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('المنتج ده خلص من المخزون!'), backgroundColor: Colors.red));
+        }
+      } catch (e) {
+        // لو ملاقاش المنتج
+        ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('المنتج مش موجود في المخزون!'), backgroundColor: Colors.red));
+        HapticFeedback.heavyImpact();
+      }
+    }
+  }
+
   Widget _buildProductCard(StockItem item) {
     int inCart = cart[item.id] ?? 0;
 
@@ -139,7 +163,6 @@ class _SalesScreenState extends State<SalesScreen> {
               ],
             ),
           ),
-          // زرار الإضافة للسلة
           if (inCart == 0)
             IconButton(
               icon: const Icon(Icons.add_shopping_cart, color: gold, size: 28),
@@ -174,7 +197,6 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
-  // ================= 3. شريط السلة السفلي =================
   Widget _buildBottomCartBar() {
     return Container(
       padding: const EdgeInsets.all(16),
@@ -231,7 +253,6 @@ class _SalesScreenState extends State<SalesScreen> {
     );
   }
 
-  // ================= 4. نافذة إتمام الدفع =================
   void _showCheckoutSheet() {
     showModalBottomSheet(
       context: context,
@@ -249,8 +270,6 @@ class _SalesScreenState extends State<SalesScreen> {
                 children: [
                   const Text('إتمام عملية البيع', style: TextStyle(color: gold, fontSize: 20, fontWeight: FontWeight.bold)),
                   const SizedBox(height: 16),
-                  
-                  // اختيار طريقة الدفع
                   const Text('الدفع إلى:', style: TextStyle(color: Colors.white70, fontSize: 14)),
                   const SizedBox(height: 8),
                   Container(
@@ -271,9 +290,7 @@ class _SalesScreenState extends State<SalesScreen> {
                       ),
                     ),
                   ),
-                  
                   const SizedBox(height: 24),
-                  // تفاصيل الفاتورة
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
@@ -281,7 +298,6 @@ class _SalesScreenState extends State<SalesScreen> {
                       Text('${cartTotal.toInt()} ج', style: TextStyle(color: goldLight, fontSize: 24, fontWeight: FontWeight.w900)),
                     ],
                   ),
-                  
                   const SizedBox(height: 24),
                   SizedBox(
                     width: double.infinity, height: 55,
@@ -289,8 +305,6 @@ class _SalesScreenState extends State<SalesScreen> {
                       style: ElevatedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
                       onPressed: () async {
                         FocusScope.of(context).unfocus();
-                        
-                        // تنفيذ العمليات
                         bool hasError = false;
                         String errorMsg = '';
                         
@@ -322,6 +336,56 @@ class _SalesScreenState extends State<SalesScreen> {
           }
         );
       },
+    );
+  }
+}
+
+// =====================================================================
+// 🌟 3. شاشة الكاميرا (بتتفتح لما تدوس على زرار الباركود)
+// =====================================================================
+class BarcodeScannerScreen extends StatefulWidget {
+  const BarcodeScannerScreen({super.key});
+  @override
+  State<BarcodeScannerScreen> createState() => _BarcodeScannerScreenState();
+}
+
+class _BarcodeScannerScreenState extends State<BarcodeScannerScreen> {
+  final MobileScannerController controller = MobileScannerController();
+  bool _isScanned = false;
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: Colors.black,
+      appBar: AppBar(
+        title: const Text('مسح الباركود', style: TextStyle(color: Colors.white)),
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        iconTheme: const IconThemeData(color: Colors.white),
+        actions: [
+          IconButton(
+            icon: const Icon(Icons.flash_on, color: Colors.white),
+            onPressed: () => controller.toggleTorch(),
+          ),
+        ],
+      ),
+      body: MobileScanner(
+        controller: controller,
+        onDetect: (BarcodeCapture capture) {
+          if (_isScanned) return; // عشان ميرجعش نفس الكود كذا مرة
+          
+          final List<Barcode> barcodes = capture.barcodes;
+          for (final barcode in barcodes) {
+            if (barcode.rawValue != null) {
+              _isScanned = true;
+              HapticFeedback.mediumImpact();
+              // بنرجع الكود لشاشة المبيعات
+              Navigator.pop(context, barcode.rawValue); 
+              break;
+            }
+          }
+        },
+      ),
     );
   }
 }
