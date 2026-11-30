@@ -1,278 +1,409 @@
-import 'dart:convert';
-import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+import '../data/app_data.dart';
 
-class WalletOp {
-  String id; String walletId; bool isIn; double amount; double fee; String note; String toNumber; String date; String time; int opNumber;
-  WalletOp({required this.id, required this.walletId, required this.isIn, required this.amount, required this.fee, required this.note, required this.toNumber, required this.date, required this.time, required this.opNumber});
-  double get total => amount + fee;
-  Map<String,dynamic> toJson() => {'id':id,'walletId':walletId,'isIn':isIn,'amount':amount,'fee':fee,'note':note,'toNumber':toNumber,'date':date,'time':time,'opNumber':opNumber};
-  factory WalletOp.fromJson(Map<String,dynamic> j) => WalletOp(id:j['id'], walletId:j['walletId'], isIn:j['isIn'], amount:(j['amount'] as num).toDouble(), fee:((j['fee']??0) as num).toDouble(), note:j['note'], toNumber:j['toNumber']??'', date:j['date'], time:j['time'], opNumber:(j['opNumber']??1000 as num).toInt());
+class MachinesScreen extends StatefulWidget {
+  const MachinesScreen({super.key});
+  @override
+  State<MachinesScreen> createState() => _MachinesScreenState();
 }
 
-class Wallet {
-  String id; String name; String type; String phone; double balance; double limit; double used; String monthKey;
-  Wallet({required this.id, required this.name, required this.type, required this.phone, required this.balance, required this.limit, required this.used, required this.monthKey});
-  bool get hasLimit => limit > 0;
-  double get remaining => hasLimit ? limit - used : 999999999;
-  Map<String,dynamic> toJson() => {'id':id,'name':name,'type':type,'phone':phone,'balance':balance,'limit':limit,'used':used,'monthKey':monthKey};
-  factory Wallet.fromJson(Map<String,dynamic> j) => Wallet(id:j['id'], name:j['name'], type:j['type'], phone:j['phone'], balance:(j['balance'] as num).toDouble(), limit:(j['limit'] as num).toDouble(), used:(j['used'] as num).toDouble(), monthKey:j['monthKey']);
-}
+class _MachinesScreenState extends State<MachinesScreen> {
+  static const Color bgColor = Color(0xFF0A2A27);
+  static const Color cardColor = Color(0xFF123F3B);
+  static const Color gold = Color(0xFFC9A86A);
+  static const Color goldLight = Color(0xFFE8C87E);
 
-class StockItem {
-  String id; String name; double buyPrice; double sellPrice; int qty; String barcode;
-  StockItem({required this.id, required this.name, required this.buyPrice, required this.sellPrice, required this.qty, this.barcode = ''});
-  double get value => buyPrice * qty;
-  double get profitPerOne => sellPrice - buyPrice;
-  Map<String,dynamic> toJson() => {'id':id,'name':name,'buyPrice':buyPrice,'sellPrice':sellPrice,'qty':qty, 'barcode': barcode};
-  factory StockItem.fromJson(Map<String,dynamic> j) => StockItem(id:j['id'], name:j['name'], buyPrice:(j['buyPrice'] as num).toDouble(), sellPrice:(j['sellPrice'] as num).toDouble(), qty:(j['qty'] as num).toInt(), barcode: j['barcode'] ?? '');
-}
+  double get totalMachinesBalance => AppData.machines.fold(0.0, (s, m) => s + m.balance);
+  double get totalCommissions => AppData.machineOps.fold(0.0, (s, op) => s + op.commission);
 
-class Debt {
-  String id; String name; double total; double paid; String date; String dueDate; String note;
-  Debt({required this.id, required this.name, required this.total, required this.paid, required this.date, required this.dueDate, required this.note});
-  double get remaining => total - paid;
-  bool get isPaid => remaining <= 0;
-  Map<String,dynamic> toJson() => {'id':id,'name':name,'total':total,'paid':paid,'date':date,'dueDate':dueDate,'note':note};
-  factory Debt.fromJson(Map<String,dynamic> j) => Debt(id:j['id'], name:j['name'], total:(j['total'] as num).toDouble(), paid:(j['paid'] as num).toDouble(), date:j['date'], dueDate:j['dueDate'], note:j['note']);
-}
-
-class Expense {
-  String id; String type; double amount; String date; String time; String note; String payFrom;
-  Expense({required this.id, required this.type, required this.amount, required this.date, required this.time, required this.note, required this.payFrom});
-  Map<String,dynamic> toJson() => {'id':id,'type':type,'amount':amount,'date':date,'time':time,'note':note,'payFrom':payFrom};
-  factory Expense.fromJson(Map<String,dynamic> j) => Expense(id:j['id'], type:j['type'], amount:(j['amount'] as num).toDouble(), date:j['date'], time:j['time'], note:j['note'], payFrom:j['payFrom']);
-}
-
-class MaintenanceItem {
-  String id; String device; String owner; String problem; double cost; double paid; String status; String date;
-  MaintenanceItem({required this.id, required this.device, required this.owner, required this.problem, required this.cost, required this.paid, required this.status, required this.date});
-  double get remaining => cost - paid;
-  Map<String,dynamic> toJson() => {'id':id,'device':device,'owner':owner,'problem':problem,'cost':cost,'paid':paid,'status':status,'date':date};
-  factory MaintenanceItem.fromJson(Map<String,dynamic> j) => MaintenanceItem(id:j['id'], device:j['device'], owner:j['owner'], problem:j['problem'], cost:(j['cost'] as num).toDouble(), paid:(j['paid'] as num).toDouble(), status:j['status'], date:j['date']);
-}
-
-class Machine {
-  String id; String name; double balance; double totalCommission;
-  Machine({required this.id, required this.name, required this.balance, required this.totalCommission});
-  Map<String,dynamic> toJson() => {'id':id,'name':name,'balance':balance,'totalCommission':totalCommission};
-  factory Machine.fromJson(Map<String,dynamic> j) => Machine(id:j['id'], name:j['name'], balance:(j['balance'] as num).toDouble(), totalCommission:(j['totalCommission'] as num).toDouble());
-}
-
-class MachineOp {
-  String id; String machineId; String service; double amount; double commission; String number; String date; String time; int opNumber;
-  MachineOp({required this.id, required this.machineId, required this.service, required this.amount, required this.commission, required this.number, required this.date, required this.time, required this.opNumber});
-  double get total => amount + commission;
-  Map<String,dynamic> toJson() => {'id':id,'machineId':machineId,'service':service,'amount':amount,'commission':commission,'number':number,'date':date,'time':time,'opNumber':opNumber};
-  factory MachineOp.fromJson(Map<String,dynamic> j) => MachineOp(id:j['id'], machineId:j['machineId'], service:j['service'], amount:(j['amount'] as num).toDouble(), commission:(j['commission'] as num).toDouble(), number:j['number'], date:j['date'], time:j['time'], opNumber:(j['opNumber'] as num).toInt());
-}
-
-class Sale {
-  String id; String productName; double sellPrice; double buyPrice; int qty; double total; double profit; String payTo; String date; String time; int opNumber; bool isFloating; String note;
-  Sale({required this.id, required this.productName, required this.sellPrice, required this.buyPrice, required this.qty, required this.total, required this.profit, required this.payTo, required this.date, required this.time, required this.opNumber, required this.isFloating, required this.note});
-  Map<String,dynamic> toJson() => {'id':id,'productName':productName,'sellPrice':sellPrice,'buyPrice':buyPrice,'qty':qty,'total':total,'profit':profit,'payTo':payTo,'date':date,'time':time,'opNumber':opNumber,'isFloating':isFloating,'note':note};
-  factory Sale.fromJson(Map<String,dynamic> j) => Sale(id:j['id'], productName:j['productName'], sellPrice:(j['sellPrice'] as num).toDouble(), buyPrice:(j['buyPrice'] as num).toDouble(), qty:(j['qty'] as num).toInt(), total:(j['total'] as num).toDouble(), profit:(j['profit'] as num).toDouble(), payTo:j['payTo'], date:j['date'], time:j['time'], opNumber:(j['opNumber'] as num).toInt(), isFloating:j['isFloating'], note:j['note']);
-}
-
-class Op { String title; double amount; String time; String date; Op(this.title, this.amount, this.time, this.date); }
-
-class AppData {
-  static double cash = 0;
-  static bool hideBalances = false;
-  static List<Wallet> wallets = [];
-  static List<WalletOp> walletOps = [];
-  static List<StockItem> stock = [];
-  static List<Debt> debts = [];
-  static List<Expense> expenses = [];
-  static List<MaintenanceItem> maintenances = [];
-  static List<Machine> machines = [];
-  static List<MachineOp> machineOps = [];
-  static List<Sale> sales = [];
-  static List<Op> operations = [];
-  static int lastOpNumber = 1000;
-
-  static String currentMonthKey() { final now = DateTime.now(); return '${now.year}-${now.month}'; }
-  static double get walletsBalance => wallets.fold(0.0, (s,w)=>s+w.balance);
-  static double get stockValue => stock.fold(0.0, (s,e)=>s+e.value);
-  static double get totalAssets => cash + walletsBalance + stockValue;
-  static int get lowStockCount => stock.where((e)=>e.qty <= 2).length;
-  static int get dueDebtsCount => debts.where((e)=>!e.isPaid).length;
-  static int get maintenanceCount => maintenances.where((e)=>e.status != 'تم').length;
-  static double get totalDebts => debts.fold(0.0, (s,e)=>s+e.remaining);
-  static double get todaySales => sales.where((e)=>e.date == nowDate()).fold(0.0, (s,e)=>s+e.total);
-  static double get todayExpenses => expenses.where((e)=>e.date == nowDate()).fold(0.0, (s,e)=>s+e.amount);
-  static double get totalProfit => sales.fold<double>(0.0, (s,e)=>s+e.profit) + machineOps.fold<double>(0.0, (s,e)=>s+e.commission);
-  static String limitForType(String type) { return ''; }
-  static String nowDate() { final n = DateTime.now(); return '${n.day}/${n.month}/${n.year}'; }
-  static String nowTime() { final n = DateTime.now(); return '${n.hour}:${n.minute}'; }
-  static double limitForTypeDouble(String type) { if (type.contains('انستا')) return 400000; if (type.contains('فوري')) return 0; return 200000; }
-
-  static Future<void> load() async {
-    final p = await SharedPreferences.getInstance();
-    final w = p.getString('wallets'); final o = p.getString('walletOps'); final s = p.getString('stock');
-    final d = p.getString('debts'); final ex = p.getString('expenses'); final m = p.getString('maintenances');
-    final mc = p.getString('machines'); final mo = p.getString('machineOps'); final sa = p.getString('sales');
-    final c = p.getDouble('cash'); final ln = p.getInt('lastOpNumber');
-    if (c != null) cash = c; if (ln != null) lastOpNumber = ln;
-    if (w != null) wallets = (jsonDecode(w) as List).map((e)=>Wallet.fromJson(e)).toList();
-    else {
-      wallets = [];
-    }
-    if (o != null) walletOps = (jsonDecode(o) as List).map((e)=>WalletOp.fromJson(e)).toList();
-    if (s != null) stock = (jsonDecode(s) as List).map((e)=>StockItem.fromJson(e)).toList();
-    else stock = [];
-    if (d != null) debts = (jsonDecode(d) as List).map((e)=>Debt.fromJson(e)).toList();
-    else debts = [];
-    if (ex != null) expenses = (jsonDecode(ex) as List).map((e)=>Expense.fromJson(e)).toList();
-    else expenses = [];
-    if (m != null) maintenances = (jsonDecode(m) as List).map((e)=>MaintenanceItem.fromJson(e)).toList();
-    else maintenances = [];
-    if (mc != null) machines = (jsonDecode(mc) as List).map((e)=>Machine.fromJson(e)).toList();
-    else machines = [];
-    if (mo != null) machineOps = (jsonDecode(mo) as List).map((e)=>MachineOp.fromJson(e)).toList();
-    if (sa != null) sales = (jsonDecode(sa) as List).map((e)=>Sale.fromJson(e)).toList();
-    bool changed = false;
-    for (var wl in wallets) { if (wl.hasLimit && wl.monthKey != currentMonthKey()) { wl.used = 0; wl.monthKey = currentMonthKey(); changed = true; } }
-    if (changed) await save();
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      backgroundColor: bgColor,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent, elevation: 0,
+        title: const Text('المكن', style: TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 22)),
+        centerTitle: true, iconTheme: const IconThemeData(color: gold),
+      ),
+      body: Column(
+        children: [
+          _buildSummaryCard(),
+          Expanded(
+            child: AppData.machines.isEmpty
+                ? const Center(child: Text('مفيش مكن مضافة', style: TextStyle(color: Colors.white54)))
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16), itemCount: AppData.machines.length,
+                    itemBuilder: (context, index) => _buildMachineCard(AppData.machines[index]),
+                  ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: gold, child: const Icon(Icons.add, color: bgColor),
+        onPressed: () => _showAddMachineSheet(context),
+      ),
+    );
   }
 
-  static Future<void> save() async {
-    final p = await SharedPreferences.getInstance();
-    await p.setString('wallets', jsonEncode(wallets.map((e)=>e.toJson()).toList()));
-    await p.setString('walletOps', jsonEncode(walletOps.map((e)=>e.toJson()).toList()));
-    await p.setString('stock', jsonEncode(stock.map((e)=>e.toJson()).toList()));
-    await p.setString('debts', jsonEncode(debts.map((e)=>e.toJson()).toList()));
-    await p.setString('expenses', jsonEncode(expenses.map((e)=>e.toJson()).toList()));
-    await p.setString('maintenances', jsonEncode(maintenances.map((e)=>e.toJson()).toList()));
-    await p.setString('machines', jsonEncode(machines.map((e)=>e.toJson()).toList()));
-    await p.setString('machineOps', jsonEncode(machineOps.map((e)=>e.toJson()).toList()));
-    await p.setString('sales', jsonEncode(sales.map((e)=>e.toJson()).toList()));
-    await p.setDouble('cash', cash);
-    await p.setInt('lastOpNumber', lastOpNumber);
+  Widget _buildSummaryCard() {
+    return Container(
+      width: double.infinity, margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8), padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [gold.withOpacity(0.15), cardColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(20), border: Border.all(color: gold.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const Text('إجمالي أرصدة المكن', style: TextStyle(color: Colors.white54, fontSize: 14)),
+            const SizedBox(height: 8),
+            Text(AppData.hideBalances ? '**** ج' : '${totalMachinesBalance.toInt()} ج', style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900)),
+          ]),
+          Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            const Text('إجمالي العمولات', style: TextStyle(color: Colors.white54, fontSize: 14)),
+            const SizedBox(height: 8),
+            Text(AppData.hideBalances ? '**** ج' : '${totalCommissions.toInt()} ج', style: const TextStyle(color: Colors.greenAccent, fontSize: 22, fontWeight: FontWeight.w900)),
+          ]),
+        ],
+      ),
+    );
   }
 
-  static Future<void> addWallet(String name, String type, String phone, double balance) async { wallets.add(Wallet(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, type:type, phone:phone, balance:balance, limit:limitForTypeDouble(type), used:0, monthKey:currentMonthKey())); await save(); }
-  
-  static Future<void> deleteWallet(String id) async {
-    wallets.removeWhere((w) => w.id == id);
-    await save();
+  Widget _buildMachineCard(Machine machine) {
+    IconData icon = Icons.point_of_sale;
+    if (machine.name.contains('فوري')) icon = Icons.storefront;
+    if (machine.name.contains('أمان')) icon = Icons.security;
+    if (machine.name.contains('مصاري')) icon = Icons.monetization_on;
+    if (machine.name.contains('بي')) icon = Icons.phone_android;
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12), padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardColor, borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: Colors.white.withOpacity(0.05)),
+        boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 10, offset: const Offset(0, 5))],
+      ),
+      child: Column(
+        children: [
+          Row(
+            children: [
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(color: gold.withOpacity(0.1), borderRadius: BorderRadius.circular(12)),
+                child: Icon(icon, color: gold, size: 26),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  // الاسم + زرار التعديل
+                  Row(
+                    children: [
+                      Text(machine.name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                      const SizedBox(width: 8),
+                      InkWell(
+                        onTap: () => _showEditMachineSheet(context, machine),
+                        child: const Icon(Icons.edit_outlined, color: Colors.blueAccent, size: 16),
+                      )
+                    ],
+                  ),
+                  Text('العمولات: ${AppData.hideBalances ? "****" : machine.totalCommission.toInt()} ج', style: const TextStyle(color: Colors.greenAccent, fontSize: 12)),
+                ]),
+              ),
+              Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                const Text('الرصيد', style: TextStyle(color: Colors.white54, fontSize: 10)),
+                Text(AppData.hideBalances ? '****' : '${machine.balance.toInt()} ج', style: const TextStyle(color: goldLight, fontSize: 18, fontWeight: FontWeight.w900)),
+              ]),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Divider(color: Colors.white.withOpacity(0.1), height: 1),
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceAround,
+            children: [
+              _actionButton(Icons.bolt, 'عملية', Colors.greenAccent, () => _showOperationSheet(context, machine)),
+              _actionButton(Icons.add_card, 'شحن رصيد', Colors.blueAccent, () => _showRechargeSheet(context, machine)),
+              _actionButton(Icons.receipt_long, 'كشف حساب', Colors.white70, () => _showStatementSheet(context, machine)),
+            ],
+          )
+        ],
+      ),
+    );
   }
 
-  static String? addOp(String walletId, bool isIn, double amount, double fee, String note, String toNumber) {
-    final w = wallets.firstWhere((e)=>e.id==walletId);
-    if (amount <= 0) return 'اكتب مبلغ صح';
-    final total = amount + fee;
-    if (!isIn) { if (total > w.balance) return 'رصيدك مش كفاية'; if (w.hasLimit && total > w.remaining) return 'عديت الليمت'; }
-    lastOpNumber++;
-    if (isIn) w.balance += amount; else { w.balance -= total; if (w.hasLimit) w.used += total; }
-    walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString(), walletId: walletId, isIn:isIn, amount:amount, fee:fee, note:note, toNumber:toNumber, date:nowDate(), time:nowTime(), opNumber:lastOpNumber));
-    operations.insert(0, Op('${isIn ? "وارد" : "صادر"} ${w.type} ${w.phone}', isIn ? amount : -total, nowTime(), nowDate()));
-    save(); return null;
-  }
-  
-  static String? transfer(String fromId, String toId, double amount, double fee, String note) {
-    final from = wallets.firstWhere((e)=>e.id==fromId);
-    final to = wallets.firstWhere((e)=>e.id==toId);
-    final total = amount + fee;
-    
-    if (amount <= 0) return 'مبلغ غير صحيح';
-    if (total > from.balance) return 'رصيد المحفظة الأولى مش كفاية';
-    if (from.hasLimit && total > from.remaining) return 'تجاوزت ليمت المحفظة الأولى';
-    
-    from.balance -= total;
-    if (from.hasLimit) from.used += total;
-    to.balance += amount;
-    
-    lastOpNumber++;
-    walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString(), walletId: fromId, isIn: false, amount: amount, fee: fee, note: note.isEmpty ? 'تحويل إلى ${to.name}' : note, toNumber: to.phone, date: nowDate(), time: nowTime(), opNumber: lastOpNumber));
-    walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString() + 'r', walletId: toId, isIn: true, amount: amount, fee: 0, note: 'تحويل من ${from.name}', toNumber: from.phone, date: nowDate(), time: nowTime(), opNumber: lastOpNumber));
-    
-    operations.insert(0, Op('تحويل إلى ${to.name}', -total, nowTime(), nowDate()));
-    operations.insert(0, Op('تحويل من ${from.name}', amount, nowTime(), nowDate()));
-    
-    save(); 
-    return null;
+  Widget _actionButton(IconData icon, String label, Color color, VoidCallback onTap) {
+    return InkWell(
+      onTap: () { HapticFeedback.lightImpact(); onTap(); },
+      borderRadius: BorderRadius.circular(12),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+        child: Column(children: [
+          Container(padding: const EdgeInsets.all(10), decoration: BoxDecoration(color: color.withOpacity(0.1), shape: BoxShape.circle), child: Icon(icon, color: color, size: 22)),
+          const SizedBox(height: 6),
+          Text(label, style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold)),
+        ]),
+      ),
+    );
   }
 
-  static String? editOp(String opId, bool newIsIn, double newAmount, double newFee, String newNote, String newTo) {
-    final idx = walletOps.indexWhere((e)=>e.id==opId); if (idx==-1) return 'مش موجودة';
-    final old = walletOps[idx]; final w = wallets.firstWhere((e)=>e.id==old.walletId);
-    if (old.isIn) w.balance -= old.amount; else { w.balance += old.total; if (w.hasLimit) w.used -= old.total; }
-    final nt = newAmount + newFee;
-    if (!newIsIn) { if (nt > w.balance) { if (old.isIn) w.balance += old.amount; else { w.balance -= old.total; if (w.hasLimit) w.used += old.total; } return 'رصيدك مش كفاية'; } if (w.hasLimit && nt > w.remaining) { if (old.isIn) w.balance += old.amount; else { w.balance -= old.total; if (w.hasLimit) w.used += old.total; } return 'عديت الليمت'; } }
-    if (newIsIn) w.balance += newAmount; else { w.balance -= nt; if (w.hasLimit) w.used += nt; }
-    walletOps[idx] = WalletOp(id:old.id, walletId:old.walletId, isIn:newIsIn, amount:newAmount, fee:newFee, note:newNote, toNumber:newTo, date:old.date, time:old.time, opNumber:old.opNumber);
-    save(); return null;
+  // نافذة تعديل المكنة (ضفناها هنا)
+  void _showEditMachineSheet(BuildContext context, Machine machine) {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController(text: machine.name);
+    final balanceCtrl = TextEditingController(text: machine.balance.toInt().toString());
+
+    showModalBottomSheet(
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 24),
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('تعديل بيانات المكنة', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                TextFormField(controller: nameCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'اسم المكنة', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'الاسم مطلوب' : null),
+                TextFormField(controller: balanceCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'الرصيد', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'الرصيد مطلوب' : null),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity, height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: gold, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    onPressed: () async {
+                      FocusScope.of(context).unfocus();
+                      if (!formKey.currentState!.validate()) return;
+                      machine.name = nameCtrl.text;
+                      machine.balance = double.tryParse(balanceCtrl.text) ?? machine.balance;
+                      await AppData.save();
+                      if (context.mounted) Navigator.pop(context);
+                      setState(() {});
+                    },
+                    child: const Text('حفظ التعديلات', style: TextStyle(color: bgColor, fontWeight: FontWeight.bold, fontSize: 16)),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
-  static Future<void> deleteOp(String opId) async {
-    final idx = walletOps.indexWhere((e)=>e.id==opId); if (idx==-1) return;
-    final old = walletOps[idx]; final w = wallets.firstWhere((e)=>e.id==old.walletId);
-    if (old.isIn) w.balance -= old.amount; else { w.balance += old.total; if (w.hasLimit) w.used -= old.total; }
-    walletOps.removeAt(idx); await save();
+  // باقي الدوال (إضافة عملية، شحن، كشف حساب، إضافة ماكينة) زي ما هي ...
+  void _showOperationSheet(BuildContext context, Machine machine) {
+    final formKey = GlobalKey<FormState>();
+    final serviceCtrl = TextEditingController(text: 'سحب');
+    final amountCtrl = TextEditingController();
+    final commissionCtrl = TextEditingController();
+    final numberCtrl = TextEditingController();
+
+    showModalBottomSheet(
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 24),
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('عملية جديدة - ${machine.name}', style: const TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                TextFormField(controller: serviceCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'الخدمة (سحب، إيداع...)', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'مطلوب' : null),
+                TextFormField(controller: amountCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'المبلغ', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'مطلوب' : null),
+                TextFormField(controller: commissionCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'العمولة', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'مطلوب' : null),
+                TextFormField(controller: numberCtrl, keyboardType: TextInputType.phone, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'رقم العميل (اختياري)', labelStyle: TextStyle(color: gold))),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity, height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    onPressed: () async {
+                      FocusScope.of(context).unfocus();
+                      if (!formKey.currentState!.validate()) return;
+                      String? error = AppData.addMachineOp(machine.id, serviceCtrl.text, double.tryParse(amountCtrl.text) ?? 0, double.tryParse(commissionCtrl.text) ?? 0, numberCtrl.text);
+                      if (error != null) {
+                        if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.red));
+                      } else {
+                        if (context.mounted) Navigator.pop(context);
+                        setState(() {});
+                        HapticFeedback.mediumImpact();
+                      }
+                    },
+                    child: const Text('حفظ العملية', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
 
-  static Future<void> addStock(String name, double buy, double sell, int qty, [String barcode = '']) async { stock.add(StockItem(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, buyPrice:buy, sellPrice:sell, qty:qty, barcode: barcode)); await save(); }
-  static Future<void> editStock(String id, String name, double buy, double sell, int qty, [String barcode = '']) async { final i = stock.indexWhere((e)=>e.id==id); if (i!=-1) { stock[i] = StockItem(id:id, name:name, buyPrice:buy, sellPrice:sell, qty:qty, barcode: barcode); await save(); } }
-  static Future<void> deleteStock(String id) async { stock.removeWhere((e)=>e.id==id); await save(); }
+  void _showRechargeSheet(BuildContext context, Machine machine) {
+    final formKey = GlobalKey<FormState>();
+    final amountCtrl = TextEditingController();
+    String selectedPayFrom = 'CASH';
 
-  static Future<void> addDebt(String name, double total, String dueDate, String note) async { debts.add(Debt(id: DateTime.now().millisecondsSinceEpoch.toString(), name:name, total:total, paid:0, date:nowDate(), dueDate:dueDate, note:note)); await save(); }
-  static String? payDebt(String debtId, double amount, String payTo) {
-    final d = debts.firstWhere((e)=>e.id==debtId);
-    if (amount <= 0 || amount > d.remaining) return 'مبلغ غلط';
-    d.paid += amount;
-    if (payTo == 'CASH') cash += amount;
-    else { final w = wallets.firstWhere((e)=>e.id==payTo); w.balance += amount; walletOps.insert(0, WalletOp(id: DateTime.now().millisecondsSinceEpoch.toString(), walletId: payTo, isIn:true, amount:amount, fee:0, note:'سداد دين ${d.name}', toNumber:'', date:nowDate(), time:nowTime(), opNumber: ++lastOpNumber)); }
-    save(); return null;
+    showModalBottomSheet(
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 24),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('شحن رصيد - ${machine.name}', style: const TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+                    TextFormField(controller: amountCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'المبلغ المطلوب شحنه', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'مطلوب' : null),
+                    const SizedBox(height: 16),
+                    const Text('الشحن من:', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedPayFrom, isExpanded: true, dropdownColor: cardColor, style: const TextStyle(color: Colors.white), icon: const Icon(Icons.keyboard_arrow_down, color: gold),
+                          items: [
+                            const DropdownMenuItem(value: 'CASH', child: Text('الخزنة (كاش)')),
+                            ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text(w.name))),
+                          ],
+                          onChanged: (v) => setModalState(() => selectedPayFrom = v!),
+                        ),
+                      ),
+                    ),
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity, height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.blueAccent, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                        onPressed: () async {
+                          FocusScope.of(context).unfocus();
+                          if (!formKey.currentState!.validate()) return;
+                          String? error = AppData.rechargeMachine(machine.id, double.tryParse(amountCtrl.text) ?? 0, selectedPayFrom);
+                          if (error != null) {
+                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.red));
+                          } else {
+                            if (context.mounted) Navigator.pop(context);
+                            setState(() {});
+                            HapticFeedback.heavyImpact();
+                          }
+                        },
+                        child: const Text('تأكيد الشحن', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            );
+          }
+        );
+      },
+    );
   }
 
-  static String? addExpense(String type, double amount, String payFrom, String note) {
-    if (payFrom == 'CASH') { if (amount > cash) return 'الكاش مش كفاية'; cash -= amount; }
-    else { final w = wallets.firstWhere((e)=>e.id==payFrom); if (amount > w.balance) return 'رصيدك مش كفاية'; if (w.hasLimit && amount > w.remaining) return 'عديت الليمت'; w.balance -= amount; if (w.hasLimit) w.used += amount; }
-    expenses.insert(0, Expense(id: DateTime.now().millisecondsSinceEpoch.toString(), type:type, amount:amount, date:nowDate(), time:nowTime(), note:note, payFrom:payFrom));
-    save(); return null;
+  void _showStatementSheet(BuildContext context, Machine machine) {
+    final ops = AppData.machineOps.where((op) => op.machineId == machine.id).toList();
+    showModalBottomSheet(
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return Container(
+          height: MediaQuery.of(context).size.height * 0.75, padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('كشف حساب: ${machine.name}', style: const TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+              const SizedBox(height: 16),
+              Expanded(
+                child: ops.isEmpty
+                    ? const Center(child: Text('مفيش عمليات مسجلة', style: TextStyle(color: Colors.white54)))
+                    : ListView.separated(
+                        itemCount: ops.length,
+                        separatorBuilder: (_, __) => Divider(color: Colors.white.withOpacity(0.05)),
+                        itemBuilder: (context, index) {
+                          final op = ops[index];
+                          return ListTile(
+                            contentPadding: EdgeInsets.zero,
+                            leading: CircleAvatar(backgroundColor: Colors.greenAccent.withOpacity(0.1), child: const Icon(Icons.bolt, color: Colors.greenAccent, size: 20)),
+                            title: Text('${op.service} ${op.number.isNotEmpty ? "(${op.number})" : ""}', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 14)),
+                            subtitle: Text('${op.date} • ${op.time} • #${op.opNumber}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                            trailing: Column(
+                              mainAxisAlignment: MainAxisAlignment.center, crossAxisAlignment: CrossAxisAlignment.end,
+                              children: [
+                                Text('${op.amount.toInt()} ج', style: const TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 15)),
+                                Text('عمولة: ${op.commission.toInt()}', style: const TextStyle(color: Colors.greenAccent, fontSize: 11)),
+                              ],
+                            ),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        );
+      },
+    );
   }
 
-  static Future<void> addMaintenance(String device, String owner, String problem, double cost) async { maintenances.add(MaintenanceItem(id: DateTime.now().millisecondsSinceEpoch.toString(), device:device, owner:owner, problem:problem, cost:cost, paid:0, status:'في الانتظار', date:nowDate())); await save(); }
-  static Future<void> payMaintenance(String id, double amount, String payTo) async {
-    final m = maintenances.firstWhere((e)=>e.id==id); m.paid += amount; if (m.paid >= m.cost) m.status = 'تم';
-    if (payTo == 'CASH') cash += amount; else { final w = wallets.firstWhere((e)=>e.id==payTo); w.balance += amount; }
-    await save();
-  }
+  void _showAddMachineSheet(BuildContext context) {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController();
+    final balanceCtrl = TextEditingController();
 
-  static String? addMachineOp(String machineId, String service, double amount, double commission, String number) {
-    final mc = machines.firstWhere((e)=>e.id==machineId);
-    if (amount > mc.balance) return 'رصيد المكنة مش كفاية';
-    lastOpNumber++;
-    mc.balance -= amount; mc.totalCommission += commission; cash += amount + commission;
-    machineOps.insert(0, MachineOp(id: DateTime.now().millisecondsSinceEpoch.toString(), machineId: machineId, service:service, amount:amount, commission:commission, number:number, date:nowDate(), time:nowTime(), opNumber:lastOpNumber));
-    save(); return null;
+    showModalBottomSheet(
+      context: context, backgroundColor: cardColor, isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return Padding(
+          padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 24),
+          child: Form(
+            key: formKey,
+            child: Column(
+              mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text('إضافة ماكينة جديدة', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                const SizedBox(height: 16),
+                TextFormField(controller: nameCtrl, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'اسم الماكينة', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'مطلوب' : null),
+                TextFormField(controller: balanceCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white), decoration: const InputDecoration(labelText: 'الرصيد الافتتاحي', labelStyle: TextStyle(color: gold)), validator: (val) => val!.isEmpty ? 'مطلوب' : null),
+                const SizedBox(height: 20),
+                SizedBox(
+                  width: double.infinity, height: 50,
+                  child: ElevatedButton(
+                    style: ElevatedButton.styleFrom(backgroundColor: gold, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                    onPressed: () async {
+                      FocusScope.of(context).unfocus();
+                      if (!formKey.currentState!.validate()) return;
+                      AppData.machines.add(Machine(id: DateTime.now().millisecondsSinceEpoch.toString(), name: nameCtrl.text, balance: double.tryParse(balanceCtrl.text) ?? 0, totalCommission: 0));
+                      await AppData.save();
+                      if (context.mounted) Navigator.pop(context);
+                      setState(() {});
+                    },
+                    child: const Text('حفظ الماكينة', style: TextStyle(color: bgColor, fontWeight: FontWeight.bold, fontSize: 16)),
+                  ),
+                ),
+                const SizedBox(height: 24),
+              ],
+            ),
+          ),
+        );
+      },
+    );
   }
-  
-  static String? rechargeMachine(String machineId, double amount, String from) {
-    final mc = machines.firstWhere((e)=>e.id==machineId);
-    if (from == 'CASH') { if (amount > cash) return 'الكاش مش كفاية'; cash -= amount; }
-    else { final w = wallets.firstWhere((e)=>e.id==from); if (amount > w.balance) return 'رصيدك مش كفاية'; if (w.hasLimit && amount > w.remaining) return 'عديت الليمت'; w.balance -= amount; if (w.hasLimit) w.used += amount; }
-    mc.balance += amount; save(); return null;
-  }
-
-  static String? sellProduct(String stockId, int qty, String payTo) {
-    final it = stock.firstWhere((e)=>e.id==stockId);
-    if (qty > it.qty) return 'الكمية مش كفاية';
-    lastOpNumber++;
-    it.qty -= qty;
-    final total = it.sellPrice * qty; final profit = it.profitPerOne * qty;
-    if (payTo == 'CASH') cash += total; else { final w = wallets.firstWhere((e)=>e.id==payTo); w.balance += total; }
-    sales.insert(0, Sale(id: DateTime.now().millisecondsSinceEpoch.toString(), productName: it.name, sellPrice: it.sellPrice, buyPrice: it.buyPrice, qty: qty, total: total, profit: profit, payTo: payTo, date: nowDate(), time: nowTime(), opNumber: lastOpNumber, isFloating: false, note: ''));
-    save(); return null;
-  }
-
-  static String? addFloating(double amount, String note, String payTo) {
-    if (note.trim().isEmpty) return 'اكتب ملحوظة - الفاتورة الطايرة لازم ملحوظة';
-    lastOpNumber++;
-    if (payTo == 'CASH') cash += amount; else { final w = wallets.firstWhere((e)=>e.id==payTo); w.balance += amount; }
-    sales.insert(0, Sale(id: DateTime.now().millisecondsSinceEpoch.toString(), productName: 'فاتورة طايرة', sellPrice: amount, buyPrice: 0, qty: 1, total: amount, profit: amount, payTo: payTo, date: nowDate(), time: nowTime(), opNumber: lastOpNumber, isFloating: true, note: note));
-    save(); return null;
-  }
-  
-  static Map<String,int> closeDay(double actual) { final expected = totalAssets.toInt(); return {'expected': expected, 'actual': actual.toInt(), 'diff': actual.toInt() - expected}; }
 }
