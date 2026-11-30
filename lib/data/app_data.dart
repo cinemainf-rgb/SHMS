@@ -139,7 +139,7 @@ class AppData {
     if (m != null) maintenances = (jsonDecode(m) as List).map((e)=>MaintenanceItem.fromJson(e)).toList();
     else maintenances = [ MaintenanceItem(id:'m1', device:'مكنة مصاري', owner:'', problem:'تصليح مكنة', cost:200, paid:0, status:'في الانتظار', date:nowDate()), ];
     if (mc != null) machines = (jsonDecode(mc) as List).map((e)=>Machine.fromJson(e)).toList();
-    else machines = [ Machine(id:'mc1', name:'فوري', balance:5000, totalCommission:0), Machine(id:'mc2', name:'أمان', balance:3000, totalCommission:0), Machine(id:'mc3', name:'مصاري', balance:3000, totalCommission:0), Machine(id:'mc4', name:'بي', balance:2000, totalCommission:0), ];
+    else machines = [ Machine(id:'mc1', name:'فوري', balance:0, totalCommission:0), Machine(id:'mc2', name:'أمان', balance:0, totalCommission:0), Machine(id:'mc3', name:'مصاري', balance:0, totalCommission:0), Machine(id:'mc4', name:'بي', balance:0, totalCommission:0), ];
     if (mo != null) machineOps = (jsonDecode(mo) as List).map((e)=>MachineOp.fromJson(e)).toList();
     if (sa != null) sales = (jsonDecode(sa) as List).map((e)=>Sale.fromJson(e)).toList();
     bool changed = false;
