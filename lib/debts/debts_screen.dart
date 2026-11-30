@@ -1,10 +1,430 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import '../data/app_data.dart';
-class DebtsScreen extends StatefulWidget { const DebtsScreen({super.key}); @override State<DebtsScreen> createState() => _DebtsScreenState(); }
+
+class DebtsScreen extends StatefulWidget {
+  const DebtsScreen({super.key});
+  @override
+  State<DebtsScreen> createState() => _DebtsScreenState();
+}
+
 class _DebtsScreenState extends State<DebtsScreen> {
-  @override Widget build(BuildContext context) {
-    return Scaffold(appBar: AppBar(title: const Text('الديون'), backgroundColor: const Color(0xFF0F3D3A), foregroundColor: Colors.white), backgroundColor: const Color(0xFFE8F5F2), floatingActionButton: FloatingActionButton(backgroundColor: const Color(0xFF0F3D3A), onPressed: _add, child: const Icon(Icons.add, color: Colors.white)), body: ListView(children: [Padding(padding: const EdgeInsets.all(12), child: Container(padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Text('إجمالي الديون المتبقية: ${AppData.totalDebts.toInt()} ج', style: const TextStyle(fontWeight: FontWeight.bold)))), ...AppData.debts.map((d) => Container(margin: const EdgeInsets.symmetric(horizontal: 12, vertical: 6), padding: const EdgeInsets.all(12), decoration: BoxDecoration(color: Colors.white, borderRadius: BorderRadius.circular(12)), child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [Row(children: [Expanded(child: Text(d.name, style: const TextStyle(fontWeight: FontWeight.bold))), Text(d.isPaid ? 'تم ✅' : 'متبقي ${d.remaining.toInt()} ج', style: TextStyle(color: d.isPaid ? Colors.green : Colors.red, fontWeight: FontWeight.bold))]), Text('الكلي ${d.total.toInt()} - مدفوع ${d.paid.toInt()} - ${d.note}'), const SizedBox(height: 8), if (!d.isPaid) ElevatedButton(onPressed: () => _pay(d), style: ElevatedButton.styleFrom(backgroundColor: Colors.green, foregroundColor: Colors.white), child: const Text('سداد'))])))]));
+  static const Color bgColor = Color(0xFF0A2A27);
+  static const Color cardColor = Color(0xFF123F3B);
+  static const Color gold = Color(0xFFC9A86A);
+  static const Color goldLight = Color(0xFFE8C87E);
+
+  String search = "";
+  final TextEditingController _searchController = TextEditingController();
+
+  @override
+  Widget build(BuildContext context) {
+    // فلترة الديون حسب البحث
+    final debts = AppData.debts.where((e) => e.name.toLowerCase().contains(search.toLowerCase())).toList();
+
+    return Scaffold(
+      backgroundColor: bgColor,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        title: const Text('الديون', style: TextStyle(color: gold, fontWeight: FontWeight.bold, fontSize: 22)),
+        centerTitle: true,
+        iconTheme: const IconThemeData(color: gold),
+      ),
+      body: Column(
+        children: [
+          _buildSummaryCard(),
+          _buildSearchBar(),
+          Expanded(
+            child: debts.isEmpty
+                ? const Center(child: Text('مفيش ديون مسجلة', style: TextStyle(color: Colors.white54)))
+                : ListView.builder(
+                    padding: const EdgeInsets.all(16),
+                    itemCount: debts.length,
+                    itemBuilder: (context, index) {
+                      return _buildDebtCard(debts[index]);
+                    },
+                  ),
+          ),
+        ],
+      ),
+      floatingActionButton: FloatingActionButton(
+        backgroundColor: gold,
+        child: const Icon(Icons.add, color: bgColor),
+        onPressed: () => _showAddDebtSheet(context),
+      ),
+    );
   }
-  void _add() { final n = TextEditingController(); final t = TextEditingController(); final du = TextEditingController(); final no = TextEditingController(); showDialog(context: context, builder: (_) => AlertDialog(title: const Text('دين جديد'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: n, decoration: const InputDecoration(labelText: 'الاسم')), TextField(controller: t, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), TextField(controller: du, decoration: const InputDecoration(labelText: 'تاريخ الاستحقاق')), TextField(controller: no, decoration: const InputDecoration(labelText: 'ملحوظة'))]), actions: [ElevatedButton(onPressed: () async { await AppData.addDebt(n.text, double.tryParse(t.text) ?? 0, du.text, no.text); Navigator.pop(context); setState((){}); }, child: const Text('حفظ'))])); }
-  void _pay(Debt d) { final a = TextEditingController(); String payTo = 'CASH'; showDialog(context: context, builder: (_) => StatefulBuilder(builder: (ctx, setD) => AlertDialog(title: Text('سداد - ${d.name}'), content: Column(mainAxisSize: MainAxisSize.min, children: [TextField(controller: a, keyboardType: TextInputType.number, decoration: const InputDecoration(labelText: 'المبلغ')), DropdownButton<String>(value: payTo, isExpanded: true, items: [const DropdownMenuItem(value: 'CASH', child: Text('الكاش')), ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text('${w.type} ${w.phone}')))], onChanged: (v)=>setD(()=>payTo=v!))]), actions: [ElevatedButton(onPressed: () { final err = AppData.payDebt(d.id, double.tryParse(a.text) ?? 0, payTo); if (err != null) { ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(err))); return; } Navigator.pop(context); setState((){}); }, child: const Text('سداد'))]))); }
+
+  // ================= 1. كارت الملخص العلوي =================
+  Widget _buildSummaryCard() {
+    double totalRemaining = AppData.totalDebts;
+    int activeDebts = AppData.dueDebtsCount;
+
+    return Container(
+      width: double.infinity,
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: LinearGradient(colors: [gold.withOpacity(0.15), cardColor], begin: Alignment.topLeft, end: Alignment.bottomRight),
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: gold.withOpacity(0.3)),
+      ),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const Text('إجمالي الديون المتبقية', style: TextStyle(color: Colors.white54, fontSize: 14)),
+              const SizedBox(height: 8),
+              Text(
+                AppData.hideBalances ? '**** ج' : '${totalRemaining.toInt()} ج',
+                style: const TextStyle(color: Colors.white, fontSize: 26, fontWeight: FontWeight.w900),
+              ),
+            ],
+          ),
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.end,
+            children: [
+              const Icon(Icons.people_alt_rounded, color: gold, size: 32),
+              const SizedBox(height: 4),
+              Text('$activeDebts عميل', style: const TextStyle(color: goldLight, fontSize: 14, fontWeight: FontWeight.bold)),
+            ],
+          )
+        ],
+      ),
+    );
+  }
+
+  // ================= 2. شريط البحث =================
+  Widget _buildSearchBar() {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+      child: TextField(
+        controller: _searchController,
+        onChanged: (v) => setState(() => search = v),
+        style: const TextStyle(color: Colors.white),
+        decoration: InputDecoration(
+          hintText: 'ابحث باسم العميل...',
+          hintStyle: const TextStyle(color: Colors.white38, fontSize: 14),
+          prefixIcon: const Icon(Icons.search, color: Colors.white54),
+          suffixIcon: search.isNotEmpty 
+              ? IconButton(icon: const Icon(Icons.clear, color: Colors.white54), onPressed: () { _searchController.clear(); setState(() => search = ""); }) 
+              : null,
+          filled: true,
+          fillColor: cardColor,
+          border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+        ),
+      ),
+    );
+  }
+
+  // ================= 3. كارت العميل / الدين =================
+  Widget _buildDebtCard(Debt debt) {
+    double progress = debt.total == 0 ? 0 : (debt.paid / debt.total).clamp(0.0, 1.0);
+    bool isOverdue = false;
+    
+    // محاولة قراءة التاريخ لمعرفة إذا كان متأخر
+    try {
+      List<String> parts = debt.dueDate.split('/');
+      if (parts.length == 3) {
+        DateTime due = DateTime(int.parse(parts[2]), int.parse(parts[1]), int.parse(parts[0]));
+        if (DateTime.now().isAfter(due) && !debt.isPaid) {
+          isOverdue = true;
+        }
+      }
+    } catch (e) {}
+
+    return Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: cardColor,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: debt.isPaid ? Colors.greenAccent.withOpacity(0.3) : (isOverdue ? Colors.redAccent.withOpacity(0.5) : Colors.white.withOpacity(0.05))),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              CircleAvatar(
+                backgroundColor: debt.isPaid ? Colors.greenAccent.withOpacity(0.1) : (isOverdue ? Colors.redAccent.withOpacity(0.1) : gold.withOpacity(0.1)),
+                child: Text(debt.name.substring(0, 1).toUpperCase(), style: TextStyle(color: debt.isPaid ? Colors.greenAccent : (isOverdue ? Colors.redAccent : gold), fontWeight: FontWeight.bold)),
+              ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(debt.name, style: const TextStyle(color: Colors.white, fontSize: 16, fontWeight: FontWeight.bold)),
+                    Text('تاريخ: ${debt.date}', style: const TextStyle(color: Colors.white54, fontSize: 11)),
+                  ],
+                ),
+              ),
+              if (debt.isPaid)
+                const Text('تم السداد ✅', style: TextStyle(color: Colors.greenAccent, fontWeight: FontWeight.bold, fontSize: 12))
+              else if (isOverdue)
+                const Text('متأخر ⚠️', style: TextStyle(color: Colors.redAccent, fontWeight: FontWeight.bold, fontSize: 12))
+              else
+                Text('يستحق: ${debt.dueDate}', style: const TextStyle(color: goldLight, fontSize: 11)),
+            ],
+          ),
+          
+          const SizedBox(height: 16),
+          // شريط تقدم السداد
+          ClipRRect(
+            borderRadius: BorderRadius.circular(10),
+            child: LinearProgressIndicator(
+              value: progress,
+              backgroundColor: Colors.white.withOpacity(0.05),
+              valueColor: AlwaysStoppedAnimation<Color>(debt.isPaid ? Colors.greenAccent : (isOverdue ? Colors.redAccent : gold)),
+              minHeight: 6,
+            ),
+          ),
+          
+          const SizedBox(height: 12),
+          Row(
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              _amountText('الكلي', debt.total, Colors.white54),
+              _amountText('المدفوع', debt.paid, Colors.greenAccent),
+              _amountText('المتبقي', debt.remaining, Colors.redAccent),
+            ],
+          ),
+
+          // زرار السداد
+          if (!debt.isPaid) ...[
+            const SizedBox(height: 16),
+            SizedBox(
+              width: double.infinity,
+              height: 40,
+              child: OutlinedButton(
+                style: OutlinedButton.styleFrom(
+                  side: BorderSide(color: gold.withOpacity(0.5)),
+                  shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
+                ),
+                onPressed: () => _showPayDebtSheet(context, debt),
+                child: const Text('تسجيل دفعة (سداد)', style: TextStyle(color: gold, fontWeight: FontWeight.bold)),
+              ),
+            ),
+          ]
+        ],
+      ),
+    );
+  }
+
+  Widget _amountText(String label, double amount, Color color) {
+    return Column(
+      children: [
+        Text(label, style: const TextStyle(color: Colors.white54, fontSize: 11)),
+        const SizedBox(height: 4),
+        Text(
+          AppData.hideBalances ? '****' : '${amount.toInt()} ج',
+          style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold),
+        ),
+      ],
+    );
+  }
+
+  // ================= 4. نافذة إضافة دين جديد =================
+  void _showAddDebtSheet(BuildContext context) {
+    final formKey = GlobalKey<FormState>();
+    final nameCtrl = TextEditingController();
+    final amountCtrl = TextEditingController();
+    final noteCtrl = TextEditingController();
+    
+    // تاريخ افتراضي (النهارده)
+    DateTime selectedDate = DateTime.now();
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cardColor,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 24),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    const Text('إضافة دين جديد', style: TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 16),
+                    
+                    TextFormField(
+                      controller: nameCtrl, style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(labelText: 'اسم العميل', labelStyle: TextStyle(color: gold)),
+                      validator: (val) => val == null || val.isEmpty ? 'اسم العميل مطلوب' : null,
+                    ),
+                    
+                    TextFormField(
+                      controller: amountCtrl, keyboardType: TextInputType.number, style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(labelText: 'مبلغ الدين', labelStyle: TextStyle(color: gold)),
+                      validator: (val) {
+                        if (val == null || val.isEmpty) return 'المبلغ مطلوب';
+                        if (double.tryParse(val) == null || double.parse(val) <= 0) return 'مبلغ غير صحيح';
+                        return null;
+                      },
+                    ),
+
+                    const SizedBox(height: 16),
+                    // اختيار تاريخ الاستحقاق
+                    InkWell(
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: selectedDate,
+                          firstDate: DateTime.now().subtract(const Duration(days: 365)),
+                          lastDate: DateTime.now().add(const Duration(days: 365)),
+                        );
+                        if (picked != null) {
+                          setModalState(() => selectedDate = picked);
+                        }
+                      },
+                      child: Container(
+                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 16),
+                        decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
+                        child: Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text('تاريخ الاستحقاق: ${selectedDate.day}/${selectedDate.month}/${selectedDate.year}', style: const TextStyle(color: Colors.white)),
+                            const Icon(Icons.calendar_month, color: gold),
+                          ],
+                        ),
+                      ),
+                    ),
+                    
+                    TextFormField(
+                      controller: noteCtrl, style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(labelText: 'ملاحظات (اختياري)', labelStyle: TextStyle(color: gold)),
+                    ),
+                    
+                    const SizedBox(height: 20),
+                    SizedBox(
+                      width: double.infinity, height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: gold, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                        onPressed: () async {
+                          FocusScope.of(context).unfocus();
+                          if (!formKey.currentState!.validate()) return;
+
+                          String dueDateStr = '${selectedDate.day}/${selectedDate.month}/${selectedDate.year}';
+                          
+                          await AppData.addDebt(nameCtrl.text, double.parse(amountCtrl.text), dueDateStr, noteCtrl.text);
+                          
+                          if (context.mounted) Navigator.pop(context);
+                          setState(() {});
+                          HapticFeedback.mediumImpact();
+                        },
+                        child: const Text('حفظ الدين', style: TextStyle(color: bgColor, fontWeight: FontWeight.bold, fontSize: 16)),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            );
+          }
+        );
+      },
+    );
+  }
+
+  // ================= 5. نافذة السداد =================
+  void _showPayDebtSheet(BuildContext context, Debt debt) {
+    final formKey = GlobalKey<FormState>();
+    final amountCtrl = TextEditingController(text: debt.remaining.toInt().toString());
+    String selectedPayTo = 'CASH'; 
+
+    showModalBottomSheet(
+      context: context,
+      backgroundColor: cardColor,
+      isScrollControlled: true,
+      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      builder: (context) {
+        return StatefulBuilder(
+          builder: (context, setModalState) {
+            return Padding(
+              padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom, left: 16, right: 16, top: 24),
+              child: Form(
+                key: formKey,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text('سداد دفعة لـ ${debt.name}', style: const TextStyle(color: gold, fontSize: 18, fontWeight: FontWeight.bold)),
+                    const SizedBox(height: 4),
+                    Text('المتبقي عليه: ${debt.remaining.toInt()} ج', style: const TextStyle(color: Colors.redAccent, fontSize: 13)),
+                    const SizedBox(height: 16),
+                    
+                    TextFormField(
+                      controller: amountCtrl, keyboardType: TextInputType.number, autofocus: true,
+                      style: const TextStyle(color: Colors.white),
+                      decoration: const InputDecoration(labelText: 'المبلغ المدفوع', labelStyle: TextStyle(color: gold)),
+                      validator: (val) {
+                        if (val == null || val.isEmpty) return 'اكتب المبلغ';
+                        final amt = double.tryParse(val);
+                        if (amt == null || amt <= 0) return 'مبلغ غير صحيح';
+                        if (amt > debt.remaining) return 'المبلغ أكبر من المتبقي!';
+                        return null;
+                      },
+                    ),
+                    
+                    const SizedBox(height: 16),
+                    const Text('الفلوس هتتحط فين؟', style: TextStyle(color: Colors.white70, fontSize: 14)),
+                    const SizedBox(height: 8),
+                    Container(
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      decoration: BoxDecoration(color: bgColor, borderRadius: BorderRadius.circular(12)),
+                      child: DropdownButtonHideUnderline(
+                        child: DropdownButton<String>(
+                          value: selectedPayTo, isExpanded: true, dropdownColor: cardColor, style: const TextStyle(color: Colors.white), icon: const Icon(Icons.keyboard_arrow_down, color: gold),
+                          items: [
+                            const DropdownMenuItem(value: 'CASH', child: Text('الخزنة (كاش)')),
+                            ...AppData.wallets.map((w) => DropdownMenuItem(value: w.id, child: Text(w.name))),
+                          ],
+                          onChanged: (v) => setModalState(() => selectedPayTo = v!),
+                        ),
+                      ),
+                    ),
+                    
+                    const SizedBox(height: 24),
+                    SizedBox(
+                      width: double.infinity, height: 50,
+                      child: ElevatedButton(
+                        style: ElevatedButton.styleFrom(backgroundColor: Colors.green, shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
+                        onPressed: () async {
+                          FocusScope.of(context).unfocus();
+                          if (!formKey.currentState!.validate()) return;
+
+                          String? error = AppData.payDebt(debt.id, double.parse(amountCtrl.text), selectedPayTo);
+                          
+                          if (error != null) {
+                            if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(error), backgroundColor: Colors.red));
+                          } else {
+                            if (context.mounted) Navigator.pop(context);
+                            setState(() {});
+                            HapticFeedback.heavyImpact();
+                            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('تم تسجيل الدفعة بنجاح ✅'), backgroundColor: Colors.green));
+                          }
+                        },
+                        child: const Text('تأكيد السداد', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+                      ),
+                    ),
+                    const SizedBox(height: 24),
+                  ],
+                ),
+              ),
+            );
+          }
+        );
+      },
+    );
+  }
 }
